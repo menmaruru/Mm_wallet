@@ -1,0 +1,3267 @@
+<!DOCTYPE html>
+<html lang="ja" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>俺のお小遣い帳 Pro</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    /* iPhone Safariでの入力フォーカス時自動ズーム防止 */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+    @media (min-width: 640px) {
+      input, select, textarea {
+        font-size: inherit !important;
+      }
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .tap-scale {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.96);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* iOS風すりガラスカード＆スマートカード質感 */
+    .ios-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .dark .ios-card {
+      background: rgba(30, 41, 59, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.35);
+    }
+    .wallet-hero-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #0f172a 100%);
+      box-shadow: 0 14px 32px -8px rgba(15, 23, 42, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+    }
+    /* アコーディオン開閉の滑らかなトランジション */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, margin-top 0.28s ease;
+      opacity: 0;
+      margin-top: 0;
+    }
+    .accordion-content.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 0.75rem;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .pb-safe {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .main-pb-safe {
+      padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes sheetSlideUp {
+      from { opacity: 0; transform: translateY(28px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-sheet {
+      animation: sheetSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pulseHighlight {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.45); border-color: #10b981; }
+    }
+    .highlight-pulse {
+      animation: pulseHighlight 1.1s ease-in-out 2;
+    }
+  </style>
+</head>
+<body class="bg-slate-200/90 dark:bg-black text-slate-800 dark:text-slate-100 antialiased selection:bg-indigo-200 dark:selection:bg-indigo-900 transition-colors duration-200">
+
+  <!-- スマホアプリ枠コンテナ（iOSシステム背景・OLEDダーク対応） -->
+  <div class="min-h-screen max-w-md mx-auto bg-[#F2F2F7] dark:bg-[#090D16] shadow-2xl sm:my-3 sm:min-h-[calc(100vh-1.5rem)] sm:rounded-[2.6rem] sm:border sm:border-white/60 dark:sm:border-slate-800/90 flex flex-col overflow-hidden relative">
+
+    <!-- メインスクロール領域 -->
+    <main id="mainScrollArea" class="flex-1 px-4 pt-3 main-pb-safe overflow-y-auto space-y-3.5">
+
+      <!-- ========================================================= -->
+      <!-- 1. Appleウォレット風スマートカード・ダッシュボード         -->
+      <!-- ========================================================= -->
+      <section aria-label="統合残高ダッシュボード">
+        <div id="dashboardCard" class="wallet-hero-card text-white rounded-[1.5rem] px-4 py-3.5 border border-white/15 relative overflow-hidden transition-all">
+          <!-- 光沢オーブ装飾 -->
+          <div class="absolute -right-10 -top-12 w-36 h-36 rounded-full bg-indigo-500/25 blur-2xl pointer-events-none"></div>
+          <div class="absolute left-1/3 -bottom-14 w-32 h-32 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none"></div>
+          <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none"></div>
+
+          <!-- 常時表示のコンパクトヘッダー（タップで開閉） -->
+          <div id="dashboardToggleHeader" role="button" tabindex="0" aria-expanded="false" class="relative cursor-pointer select-none space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-baseline gap-2 min-w-0">
+                <span class="text-[11px] font-bold tracking-wide text-indigo-200/90 flex items-center gap-1 shrink-0">
+                  <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>
+                  資産総額
+                </span>
+                <div class="flex items-baseline gap-0.5 truncate">
+                  <span class="text-sm font-bold text-indigo-300/80">¥</span>
+                  <span id="totalBalanceDisplay" class="text-[26px] leading-none font-black tracking-tight tabular-nums">0</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="budgetRemainingCompact" class="text-[11px] font-extrabold text-emerald-400 tabular-nums bg-white/5 px-2 py-0.5 rounded-full border border-white/10">
+                  予算残 ¥0
+                </span>
+                <span id="dashboardChevron" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-slate-200 transition-transform duration-200">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- コンパクト消化バー -->
+            <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden p-[1px]">
+              <div id="budgetProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 展開時のみ表示される詳細エリア（3口座内訳・今月支出・棚卸しボタン） -->
+          <div id="dashboardAccordionBody" class="accordion-content relative">
+            <div class="accordion-inner space-y-2.5 pt-2 border-t border-white/10">
+              <!-- 3つの残高内訳 -->
+              <div class="grid grid-cols-3 divide-x divide-white/10 bg-white/[0.07] backdrop-blur-md rounded-2xl py-2.5 px-1 border border-white/10">
+                <div class="px-1.5 text-center">
+                  <div class="inline-flex items-center justify-center gap-1 text-[10px] font-bold text-violet-300 mb-0.5">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg>
+                    <span>親預け</span>
+                  </div>
+                  <div class="text-xs font-black text-white tabular-nums tracking-tight">
+                    <span class="text-[10px] font-semibold text-violet-300/80 mr-0.5">¥</span><span id="parentBalanceDisplay">0</span>
+                  </div>
+                </div>
+
+                <div class="px-1.5 text-center">
+                  <div class="inline-flex items-center justify-center gap-1 text-[10px] font-bold text-sky-300 mb-0.5">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                    <span>手元現金</span>
+                  </div>
+                  <div class="text-xs font-black text-white tabular-nums tracking-tight">
+                    <span class="text-[10px] font-semibold text-sky-300/80 mr-0.5">¥</span><span id="cashBalanceDisplay">0</span>
+                  </div>
+                </div>
+
+                <div class="px-1.5 text-center">
+                  <div class="inline-flex items-center justify-center gap-1 text-[10px] font-bold text-emerald-300 mb-0.5">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                    <span>Suica</span>
+                  </div>
+                  <div class="text-xs font-black text-white tabular-nums tracking-tight">
+                    <span class="text-[10px] font-semibold text-emerald-300/80 mr-0.5">¥</span><span id="suicaBalanceDisplay">0</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 予算詳細・今月支出・棚卸しボタン -->
+              <div class="flex items-center justify-between gap-2 text-[10px]">
+                <div class="space-y-0.5">
+                  <div class="text-slate-300 font-bold">
+                    今月支出: <span id="monthExpenseBadge" class="text-white font-black tabular-nums">¥0</span> (<span id="budgetRatioText">0</span>%)
+                  </div>
+                  <div id="budgetRemainingText" class="text-emerald-400 font-bold tabular-nums">残り ¥0 / 上限 ¥30,000</div>
+                </div>
+                <button id="openReconcileFromDashBtn" type="button" class="tap-scale shrink-0 inline-flex items-center gap-1 text-[11px] font-extrabold px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 shadow-sm">
+                  <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+                  <span>棚卸し調整</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 未処理の定期支出（残高不足スキップ）警告バナー -->
+      <div id="skippedRecurringBanner" class="hidden bg-amber-50/95 dark:bg-amber-950/70 backdrop-blur-md border border-amber-300/80 dark:border-amber-700/80 rounded-[1.25rem] p-3 flex items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-black text-amber-900 dark:text-amber-200 truncate">残高不足でスキップされた定期支出 (<span id="skippedCountBadge">0</span>件)</p>
+            <p class="text-[10px] font-bold text-amber-700 dark:text-amber-400 truncate">チャージ後に設定画面から再計上できます</p>
+          </div>
+        </div>
+        <button id="jumpToSkippedBtn" type="button" class="tap-scale shrink-0 px-3 py-1.5 rounded-xl bg-amber-500 text-white text-[11px] font-extrabold shadow-sm">確認</button>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- タブ1: 記録（ワンタップ即記録 + 支出/収入入力 + 直近履歴）  -->
+      <!-- ========================================================= -->
+      <div id="view-record" class="tab-view space-y-3.5 animate-view">
+        <!-- ワンタップ即記録セクション -->
+        <section class="ios-card rounded-[1.4rem] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-black tracking-tight text-slate-800 dark:text-white flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
+              <span>ワンタップ即記録</span>
+            </h2>
+            <button id="openManagePresetsBtn" type="button" class="tap-scale text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/15 px-2.5 py-1 rounded-full">
+              編集・追加
+            </button>
+          </div>
+          <div id="presetGrid" class="grid grid-cols-2 gap-2"></div>
+        </section>
+
+        <!-- 支出・収入入力フォーム -->
+        <section class="ios-card rounded-[1.4rem] p-3.5 space-y-3">
+          <!-- iOS風セグメントコントロール -->
+          <div class="grid grid-cols-2 gap-1 p-1 bg-slate-200/75 dark:bg-slate-900/90 rounded-2xl">
+            <button type="button" data-record-mode="expense" class="record-mode-btn tap-scale py-2 px-2 rounded-xl text-xs font-extrabold transition-all bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+              <span>支出を記録</span>
+            </button>
+            <button type="button" data-record-mode="income" class="record-mode-btn tap-scale py-2 px-2 rounded-xl text-xs font-extrabold transition-all text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              <span>収入を記録</span>
+            </button>
+          </div>
+
+          <form id="recordForm" class="space-y-3">
+            <!-- 口座選択 -->
+            <div>
+              <label id="recordAccountLabel" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">支払い口座</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-account-choice="cash" class="record-account-btn tap-scale py-2.5 px-2 rounded-2xl border-2 border-sky-500 bg-sky-50/90 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-sm">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                  <span>手元現金</span>
+                </button>
+                <button type="button" data-account-choice="suica" class="record-account-btn tap-scale py-2.5 px-2 rounded-2xl border-2 border-slate-200/80 dark:border-slate-700/80 bg-white/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 font-extrabold text-xs flex flex-col items-center justify-center gap-1">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                  <span>Suica</span>
+                </button>
+                <button type="button" data-account-choice="parent" class="record-account-btn tap-scale py-2.5 px-2 rounded-2xl border-2 border-slate-200/80 dark:border-slate-700/80 bg-white/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 font-extrabold text-xs flex flex-col items-center justify-center gap-1">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg>
+                  <span>親預け</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 金額入力 -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="recordAmountInput" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">金額</label>
+                <button type="button" id="clearRecordAmountBtn" class="text-[11px] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">クリア</button>
+              </div>
+              <div class="relative flex items-center">
+                <span class="absolute left-4 text-xl font-black text-slate-400">¥</span>
+                <input id="recordAmountInput" type="number" inputmode="numeric" min="1" placeholder="0" class="w-full pl-9 pr-4 py-3 text-2xl font-black bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl tabular-nums dark:text-white focus:outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 transition-colors" />
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 mt-2">
+                <button type="button" data-add-record="100" class="record-quick-add tap-scale py-1.5 rounded-xl bg-slate-200/60 dark:bg-slate-700/70 text-xs font-extrabold text-slate-700 dark:text-slate-200">+100</button>
+                <button type="button" data-add-record="500" class="record-quick-add tap-scale py-1.5 rounded-xl bg-slate-200/60 dark:bg-slate-700/70 text-xs font-extrabold text-slate-700 dark:text-slate-200">+500</button>
+                <button type="button" data-add-record="1000" class="record-quick-add tap-scale py-1.5 rounded-xl bg-slate-200/60 dark:bg-slate-700/70 text-xs font-extrabold text-slate-700 dark:text-slate-200">+1,000</button>
+                <button type="button" data-add-record="5000" class="record-quick-add tap-scale py-1.5 rounded-xl bg-slate-200/60 dark:bg-slate-700/70 text-xs font-extrabold text-slate-700 dark:text-slate-200">+5,000</button>
+              </div>
+            </div>
+
+            <!-- カテゴリ選択 -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">カテゴリ</label>
+              <div id="categoryGrid" class="grid grid-cols-4 gap-1.5"></div>
+            </div>
+
+            <!-- 日付とメモ -->
+            <div class="grid grid-cols-5 gap-2">
+              <div class="col-span-2">
+                <input id="recordDateInput" type="date" class="w-full px-2.5 py-2.5 text-xs font-bold bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700/80 rounded-xl dark:text-white" />
+              </div>
+              <div class="col-span-3">
+                <input id="recordMemoInput" type="text" maxlength="40" placeholder="メモ（任意）" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700/80 rounded-xl dark:text-white" />
+              </div>
+            </div>
+
+            <button id="recordSubmitBtn" type="submit" class="tap-scale w-full py-3.5 px-4 rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white font-extrabold text-sm shadow-lg shadow-slate-900/15 dark:shadow-indigo-600/25 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span id="recordSubmitText">支出を記録する</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- 直近の記録プレビュー -->
+        <section class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-black text-slate-600 dark:text-slate-300">直近の記録</h3>
+            <button id="jumpToAnalyticsBtn" type="button" class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400">すべて見る →</button>
+          </div>
+          <div id="miniHistoryList" class="space-y-1.5"></div>
+        </section>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- タブ2: 資金移動（親預け・手元現金・Suica間のチャージ/引出） -->
+      <!-- ========================================================= -->
+      <div id="view-transfer" class="tab-view hidden space-y-3.5 animate-view">
+        <section class="ios-card rounded-[1.4rem] p-4 space-y-3.5">
+          <div>
+            <h2 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+              <span class="w-6 h-6 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+              </span>
+              <span>口座間の資金移動</span>
+            </h2>
+            <p class="text-[11px] font-bold text-slate-400 mt-1">支出にはカウントされず残高だけが移動します</p>
+          </div>
+
+          <!-- 移動ルート選択 -->
+          <div class="space-y-2">
+            <button type="button" data-route="parentToCash" class="route-btn tap-scale w-full p-3 rounded-2xl border-2 border-violet-500 bg-violet-50/80 dark:bg-violet-950/60 flex items-center justify-between text-left">
+              <div>
+                <p class="text-xs font-black text-slate-800 dark:text-white">親預け → 手元現金（引き出し）</p>
+                <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400">親に預けていたお金を財布に入れる</p>
+              </div>
+              <span class="route-check w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </button>
+
+            <button type="button" data-route="cashToSuica" class="route-btn tap-scale w-full p-3 rounded-2xl border-2 border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-left">
+              <div>
+                <p class="text-xs font-black text-slate-800 dark:text-white">手元現金 → Suica（チャージ）</p>
+                <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400">現金で交通系ICにチャージする</p>
+              </div>
+              <span class="route-check w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center text-transparent shrink-0">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </button>
+
+            <button type="button" data-route="cashToParent" class="route-btn tap-scale w-full p-3 rounded-2xl border-2 border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-left">
+              <div>
+                <p class="text-xs font-black text-slate-800 dark:text-white">手元現金 → 親預け（貯金）</p>
+                <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400">使いすぎ防止に親へ預ける</p>
+              </div>
+              <span class="route-check w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center text-transparent shrink-0">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </button>
+
+            <button type="button" data-route="custom" class="route-btn tap-scale w-full p-3 rounded-2xl border-2 border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-left">
+              <div>
+                <p class="text-xs font-black text-slate-800 dark:text-white">自由指定（任意の口座間）</p>
+                <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400">移動元と移動先を個別に選択</p>
+              </div>
+              <span class="route-check w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center text-transparent shrink-0">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </button>
+          </div>
+
+          <div id="customTransferAccountsBox" class="hidden grid grid-cols-2 gap-2 bg-slate-100/80 dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-700">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">移動元</label>
+              <select id="customFromAccount" class="w-full px-2.5 py-2 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white">
+                <option value="parent">親預け</option>
+                <option value="cash" selected>手元現金</option>
+                <option value="suica">Suica</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">移動先</label>
+              <select id="customToAccount" class="w-full px-2.5 py-2 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white">
+                <option value="parent">親預け</option>
+                <option value="cash">手元現金</option>
+                <option value="suica" selected>Suica</option>
+              </select>
+            </div>
+          </div>
+
+          <form id="transferForm" class="space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="transferAmountInput" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">移動金額</label>
+                <button type="button" id="clearTransferAmountBtn" class="text-[11px] font-bold text-slate-400">クリア</button>
+              </div>
+              <div class="relative flex items-center">
+                <span class="absolute left-4 text-xl font-black text-slate-400">¥</span>
+                <input id="transferAmountInput" type="number" inputmode="numeric" min="1" placeholder="0" class="w-full pl-9 pr-4 py-3 text-2xl font-black bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl tabular-nums dark:text-white focus:outline-none focus:border-violet-500" />
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 mt-2">
+                <button type="button" data-add-transfer="1000" class="transfer-quick-add tap-scale py-1.5 rounded-xl bg-slate-200/60 dark:bg-slate-700/70 text-xs font-extrabold">+1,000</button>
+                <button type="button" data-add-transfer="3000" class="transfer-quick-add tap-scale py-1.5 rounded-xl bg-slate-200/60 dark:bg-slate-700/70 text-xs font-extrabold">+3,000</button>
+                <button type="button" data-add-transfer="5000" class="transfer-quick-add tap-scale py-1.5 rounded-xl bg-slate-200/60 dark:bg-slate-700/70 text-xs font-extrabold">+5,000</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-5 gap-2">
+              <div class="col-span-2">
+                <input id="transferDateInput" type="date" class="w-full px-2.5 py-2.5 text-xs font-bold bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700/80 rounded-xl dark:text-white" />
+              </div>
+              <div class="col-span-3">
+                <input id="transferMemoInput" type="text" maxlength="40" placeholder="メモ（例: 駅でチャージ）" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700/80 rounded-xl dark:text-white" />
+              </div>
+            </div>
+
+            <button type="submit" class="tap-scale w-full py-3.5 px-4 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-sm shadow-lg shadow-violet-600/25 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/></svg>
+              <span id="transferSubmitText">親預けから引き出す</span>
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- タブ3: 分析・履歴（使ったカレンダー + 月間集計 + 全履歴）   -->
+      <!-- ========================================================= -->
+      <div id="view-analytics" class="tab-view hidden space-y-3.5 animate-view">
+        <!-- 使ったカレンダー -->
+        <section class="ios-card rounded-[1.4rem] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-black text-slate-800 dark:text-white flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+              </span>
+              <span>使ったカレンダー</span>
+            </h2>
+            <div class="flex items-center gap-1.5 bg-slate-100/80 dark:bg-slate-900/80 p-1 rounded-xl">
+              <button id="calPrevMonthBtn" type="button" class="tap-scale p-1 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-sm" aria-label="前月">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <span id="calMonthTitle" class="text-xs font-black text-slate-800 dark:text-white tabular-nums min-w-[74px] text-center">2026年11月</span>
+              <button id="calNextMonthBtn" type="button" class="tap-scale p-1 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-sm" aria-label="翌月">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-slate-400">
+            <span class="text-rose-400">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="text-sky-400">土</span>
+          </div>
+          <div id="usedCalendarGrid" class="grid grid-cols-7 gap-1"></div>
+        </section>
+
+        <!-- 月間サマリー & 現金/Suica比率 -->
+        <section class="ios-card rounded-[1.4rem] p-3.5 space-y-3">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-amber-500/10 dark:bg-amber-500/15 p-2.5 rounded-2xl border border-amber-500/15">
+              <p class="text-[10px] font-bold text-amber-700 dark:text-amber-300">今月収入</p>
+              <p id="statMonthIncome" class="text-xs font-black text-slate-900 dark:text-white tabular-nums mt-0.5">¥0</p>
+            </div>
+            <div class="bg-rose-500/10 dark:bg-rose-500/15 p-2.5 rounded-2xl border border-rose-500/15">
+              <p class="text-[10px] font-bold text-rose-700 dark:text-rose-300">今月支出</p>
+              <p id="statMonthExpense" class="text-xs font-black text-slate-900 dark:text-white tabular-nums mt-0.5">¥0</p>
+            </div>
+            <div class="bg-violet-500/10 dark:bg-violet-500/15 p-2.5 rounded-2xl border border-violet-500/15">
+              <p class="text-[10px] font-bold text-violet-700 dark:text-violet-300">親預け増減</p>
+              <p id="statParentNet" class="text-xs font-black text-slate-900 dark:text-white tabular-nums mt-0.5">+¥0</p>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span class="text-sky-600 dark:text-sky-400">現金 <span id="cashSpendPercent">0</span>% (<span id="cashSpendYen">¥0</span>)</span>
+              <span class="text-emerald-600 dark:text-emerald-400">Suica <span id="suicaSpendPercent">0</span>% (<span id="suicaSpendYen">¥0</span>)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200/70 dark:bg-slate-700/70 overflow-hidden flex p-[1px]">
+              <div id="cashRatioBar" class="h-full bg-sky-500 rounded-l-full transition-all duration-300" style="width: 50%"></div>
+              <div id="suicaRatioBar" class="h-full bg-emerald-500 rounded-r-full transition-all duration-300" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-black text-slate-700 dark:text-slate-200">カテゴリ別支出</h3>
+              <span id="chartMonthLabel" class="text-[10px] font-bold text-slate-400">2026年11月</span>
+            </div>
+            <div id="categoryBreakdownList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- 履歴検索・フィルター・一覧 -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-black text-slate-700 dark:text-slate-200">取引履歴 (<span id="historyCountLabel">0件</span>)</h3>
+            <button id="clearDateFilterBtn" type="button" class="hidden text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+              <span id="clearDateFilterLabel">日付絞込解除</span> ×
+            </button>
+          </div>
+
+          <input id="historySearchInput" type="search" placeholder="メモやカテゴリで検索..." class="w-full px-3.5 py-2.5 text-xs font-bold ios-card rounded-2xl dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-type-filter="all" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 dark:bg-indigo-600 text-white shadow-sm">すべて</button>
+            <button type="button" data-type-filter="expense" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold ios-card text-slate-600 dark:text-slate-300">支出</button>
+            <button type="button" data-type-filter="income" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold ios-card text-slate-600 dark:text-slate-300">収入</button>
+            <button type="button" data-type-filter="transfer" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold ios-card text-slate-600 dark:text-slate-300">資金移動</button>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-acc-filter="all" class="acc-filter-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">全口座</button>
+            <button type="button" data-acc-filter="cash" class="acc-filter-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ios-card text-slate-500">手元現金</button>
+            <button type="button" data-acc-filter="suica" class="acc-filter-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ios-card text-slate-500">Suica</button>
+            <button type="button" data-acc-filter="parent" class="acc-filter-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ios-card text-slate-500">親預け</button>
+          </div>
+
+          <div id="fullHistoryList" class="space-y-1.5"></div>
+          <div id="emptyHistoryState" class="hidden text-center py-8 ios-card rounded-[1.4rem]">
+            <p class="text-xs font-bold text-slate-400">条件に一致する履歴がありません</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- タブ4: 設定（テーマ・定期ルール・残高調整・CSV/JSON管理）  -->
+      <!-- ========================================================= -->
+      <div id="view-settings" class="tab-view hidden space-y-3.5 animate-view">
+        <!-- 未処理の定期支出リスト（スキップ発生時のみ表示） -->
+        <section id="skippedRecurringSection" class="hidden bg-amber-50/90 dark:bg-amber-950/50 rounded-[1.4rem] p-3.5 border border-amber-300 dark:border-amber-800 space-y-2">
+          <h2 class="text-xs font-black text-amber-900 dark:text-amber-200">未処理の定期支出（残高不足スキップ分）</h2>
+          <div id="skippedRecurringList" class="space-y-1.5"></div>
+        </section>
+
+        <!-- テーマ設定 -->
+        <section class="ios-card rounded-[1.4rem] p-3.5 space-y-2">
+          <h2 class="text-xs font-black text-slate-800 dark:text-white">外観テーマ</h2>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-theme-choice="light" class="theme-choice-btn tap-scale py-2.5 px-2 rounded-2xl border-2 border-slate-200 text-xs font-extrabold flex flex-col items-center justify-center gap-1">
+              <span>ライト</span>
+            </button>
+            <button type="button" data-theme-choice="dark" class="theme-choice-btn tap-scale py-2.5 px-2 rounded-2xl border-2 border-slate-200 text-xs font-extrabold flex flex-col items-center justify-center gap-1">
+              <span>ダーク</span>
+            </button>
+            <button type="button" data-theme-choice="system" class="theme-choice-btn tap-scale py-2.5 px-2 rounded-2xl border-2 border-indigo-500 text-xs font-extrabold flex flex-col items-center justify-center gap-1">
+              <span>端末に合わせる</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 定期お小遣い・サブスク自動計上 -->
+        <section class="ios-card rounded-[1.4rem] p-3.5 space-y-3">
+          <div>
+            <h2 class="text-xs font-black text-slate-800 dark:text-white">定期お小遣い・サブスク自動計上</h2>
+            <p class="text-[10px] font-bold text-slate-400">毎月（日付指定 / 第○曜日）・毎週（曜日指定）に対応</p>
+          </div>
+
+          <form id="recurringRuleForm" class="space-y-2.5 bg-slate-100/70 dark:bg-slate-900/90 p-3 rounded-2xl border border-slate-200/70 dark:border-slate-700/80">
+            <div class="grid grid-cols-3 gap-1.5">
+              <select id="recFrequencySelect" class="px-2 py-2 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white">
+                <option value="monthly">毎月(日付)</option>
+                <option value="monthlyNth">毎月(第○曜日)</option>
+                <option value="weekly">毎週(曜日)</option>
+              </select>
+              <select id="recTypeSelect" class="px-2 py-2 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white">
+                <option value="income">収入(+)</option>
+                <option value="expense">支出(-)</option>
+              </select>
+              <select id="recAccountSelect" class="px-2 py-2 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white">
+                <option value="parent">親預け</option>
+                <option value="cash">手元現金</option>
+                <option value="suica">Suica</option>
+              </select>
+            </div>
+
+            <!-- 周期ごとの詳細指定 -->
+            <div id="recMonthlyDayWrap" class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">毎月</span>
+              <input id="recDayInput" type="number" min="1" max="31" value="1" class="w-16 px-2.5 py-1.5 text-xs font-black text-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white" />
+              <span class="text-xs font-bold text-slate-500">日に自動計上</span>
+            </div>
+
+            <div id="recMonthlyNthWrap" class="hidden flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">毎月</span>
+              <select id="recNthSelect" class="px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white">
+                <option value="1">第1</option>
+                <option value="2">第2</option>
+                <option value="3">第3</option>
+                <option value="4">第4</option>
+              </select>
+              <select id="recNthWeekdaySelect" class="px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white">
+                <option value="0">日曜</option>
+                <option value="1">月曜</option>
+                <option value="2">火曜</option>
+                <option value="3">水曜</option>
+                <option value="4">木曜</option>
+                <option value="5" selected>金曜</option>
+                <option value="6">土曜</option>
+              </select>
+            </div>
+
+            <div id="recWeeklyDayWrap" class="hidden flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">毎週</span>
+              <select id="recWeekdaySelect" class="px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white">
+                <option value="0">日曜</option>
+                <option value="1" selected>月曜</option>
+                <option value="2">火曜</option>
+                <option value="3">水曜</option>
+                <option value="4">木曜</option>
+                <option value="5">金曜</option>
+                <option value="6">土曜</option>
+              </select>
+              <span class="text-xs font-bold text-slate-500">に自動計上</span>
+            </div>
+
+            <div class="grid grid-cols-5 gap-2">
+              <input id="recNameInput" type="text" maxlength="20" placeholder="項目名 (例: お小遣い)" class="col-span-3 px-3 py-2 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white" />
+              <input id="recAmountInput" type="number" inputmode="numeric" min="1" placeholder="金額" class="col-span-2 px-3 py-2 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl tabular-nums dark:text-white" />
+            </div>
+
+            <button type="submit" class="tap-scale w-full py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold text-xs shadow-sm">
+              定期ルールを追加する
+            </button>
+          </form>
+
+          <div id="recurringRulesList" class="space-y-1.5"></div>
+        </section>
+
+        <!-- 予算と各口座の残高調整 -->
+        <section class="ios-card rounded-[1.4rem] p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-black text-slate-800 dark:text-white">予算と残高の調整</h2>
+            <button id="openReconcileFromSettingsBtn" type="button" class="tap-scale text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full">
+              棚卸しモーダル
+            </button>
+          </div>
+          <form id="settingsBalanceForm" class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">今月の予算上限</label>
+                <input id="editBudgetInput" type="number" inputmode="numeric" min="100" class="w-full px-3 py-2 text-xs font-black bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl tabular-nums dark:text-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">親預け残高</label>
+                <input id="editParentInput" type="number" inputmode="numeric" min="0" class="w-full px-3 py-2 text-xs font-black bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl tabular-nums dark:text-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">手元現金残高</label>
+                <input id="editCashInput" type="number" inputmode="numeric" min="0" class="w-full px-3 py-2 text-xs font-black bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl tabular-nums dark:text-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">Suica残高</label>
+                <input id="editSuicaInput" type="number" inputmode="numeric" min="0" class="w-full px-3 py-2 text-xs font-black bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl tabular-nums dark:text-white" />
+              </div>
+            </div>
+            <button type="submit" class="tap-scale w-full py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-extrabold text-xs">
+              設定と残高を反映する
+            </button>
+          </form>
+        </section>
+
+        <!-- データ管理・バックアップ（CSV / JSON） -->
+        <section id="backupSection" class="ios-card rounded-[1.4rem] p-3.5 space-y-3 transition-all">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-black text-slate-800 dark:text-white">バックアップ・復元</h2>
+            <span id="backupStatusBadge" class="text-[10px] font-bold text-slate-400">記録: 0/4回</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="exportCsvBtn" type="button" class="tap-scale py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm">
+              CSV書き出し (表計算)
+            </button>
+            <button id="exportJsonBtn" type="button" class="tap-scale py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm">
+              JSON書き出し (完全保存)
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
+            <label class="tap-scale cursor-pointer py-2 px-3 rounded-xl bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-extrabold text-xs">
+              JSONから復元
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="resetAllBtn" type="button" class="tap-scale py-2 px-3 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 font-extrabold text-xs">
+              リセット
+            </button>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- iOS風フロストグラス・ボトムナビゲーション（4タブ固定バー）  -->
+    <!-- ========================================================= -->
+    <nav aria-label="メインナビゲーション" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/85 dark:bg-[#0F1524]/85 backdrop-blur-xl border-t border-slate-200/70 dark:border-white/10 px-2 pt-2 pb-safe grid grid-cols-4 sm:rounded-b-[2.6rem]">
+      <button type="button" data-tab="record" class="nav-tab tap-scale flex flex-col items-center justify-center gap-0.5 py-1 text-indigo-600 dark:text-indigo-400 font-extrabold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="16"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
+        <span class="text-[10px]">記録</span>
+      </button>
+      <button type="button" data-tab="transfer" class="nav-tab tap-scale flex flex-col items-center justify-center gap-0.5 py-1 text-slate-400 dark:text-slate-500 font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+        <span class="text-[10px]">資金移動</span>
+      </button>
+      <button type="button" data-tab="analytics" class="nav-tab tap-scale flex flex-col items-center justify-center gap-0.5 py-1 text-slate-400 dark:text-slate-500 font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        <span class="text-[10px]">分析・履歴</span>
+      </button>
+      <button type="button" data-tab="settings" class="nav-tab tap-scale flex flex-col items-center justify-center gap-0.5 py-1 text-slate-400 dark:text-slate-500 font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="text-[10px]">設定</span>
+      </button>
+    </nav>
+
+    <!-- トースト通知 -->
+    <div id="toastContainer" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[90%] max-w-[400px] flex flex-col items-center gap-2"></div>
+
+    <!-- ========================================================= -->
+    <!-- モーダル1: ワンタップ即記録・ボトムシート確認モーダル      -->
+    <!-- ========================================================= -->
+    <div id="quickConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl w-full max-w-[440px] rounded-t-[2rem] sm:rounded-[2rem] px-5 pt-3 pb-6 shadow-2xl border-t border-white/40 dark:border-white/10 space-y-4 animate-sheet">
+        <!-- iOSボトムシート・グラブハンドル -->
+        <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto"></div>
+
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div id="qcIconBox" class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center"></div>
+            <div>
+              <h3 id="qcTitle" class="text-base font-black text-slate-900 dark:text-white">自販機</h3>
+              <p id="qcCategoryBadge" class="text-[10px] font-bold text-slate-400">カテゴリ: コンビニ・自販機</p>
+            </div>
+          </div>
+          <button id="closeQcModalBtn" type="button" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500" aria-label="閉じる">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">金額を確認・調整</label>
+            <div class="relative flex items-center">
+              <span class="absolute left-4 text-xl font-black text-slate-400">¥</span>
+              <input id="qcAmountInput" type="number" inputmode="numeric" class="w-full pl-9 pr-4 py-3 text-2xl font-black bg-slate-100 dark:bg-slate-800 border-2 border-amber-400 rounded-2xl tabular-nums dark:text-white focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 mt-2">
+              <button type="button" data-delta="-10" class="qc-delta-btn tap-scale py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">-10円</button>
+              <button type="button" data-delta="+10" class="qc-delta-btn tap-scale py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">+10円</button>
+              <button type="button" data-delta="+50" class="qc-delta-btn tap-scale py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">+50円</button>
+              <button type="button" data-delta="+100" class="qc-delta-btn tap-scale py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">+100円</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">支払い方法</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-qc-method="cash" class="qc-method-btn tap-scale py-2.5 rounded-2xl border-2 border-sky-500 bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-xs font-extrabold">手元現金</button>
+              <button type="button" data-qc-method="suica" class="qc-method-btn tap-scale py-2.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 text-xs font-extrabold">カード型Suica</button>
+            </div>
+          </div>
+
+          <div>
+            <input id="qcMemoInput" type="text" maxlength="30" placeholder="メモ（変更可）" class="w-full px-3.5 py-2.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white" />
+          </div>
+
+          <button id="confirmQcSaveBtn" type="button" class="tap-scale w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm shadow-lg shadow-amber-500/25">
+            この内容で記録する
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- モーダル2: ワンタップボタンの編集・追加・削除モーダル     -->
+    <!-- ========================================================= -->
+    <div id="managePresetsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl w-full max-w-[440px] max-h-[88vh] overflow-y-auto rounded-t-[2rem] sm:rounded-[2rem] px-5 pt-3 pb-6 shadow-2xl border-t border-white/40 dark:border-white/10 space-y-4 animate-sheet">
+        <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto"></div>
+
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <h3 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>ワンタップボタンの編集・追加</span>
+          </h3>
+          <button id="closeManagePresetsBtn" type="button" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500" aria-label="閉じる">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <form id="presetEditorForm" class="space-y-3 bg-slate-100/80 dark:bg-slate-800/80 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700">
+          <input type="hidden" id="editingPresetId" value="" />
+          <div class="flex items-center justify-between">
+            <p id="presetFormTitle" class="text-xs font-black text-slate-700 dark:text-slate-200">新しいボタンを追加</p>
+            <button type="button" id="cancelPresetEditBtn" class="hidden text-[11px] font-bold text-slate-400 underline">新規作成に戻る</button>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 mb-1.5">アイコンを選択</label>
+            <div id="presetIconPickerGrid" class="grid grid-cols-6 gap-1.5"></div>
+          </div>
+
+          <div>
+            <input id="presetNameInput" type="text" maxlength="12" placeholder="ボタン名 (例: 自販機)" required class="w-full px-3 py-2 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <input id="presetAmountInput" type="number" inputmode="numeric" min="1" placeholder="金額 (150)" required class="w-full px-3 py-2 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl tabular-nums dark:text-white" />
+            <select id="presetMethodSelect" class="w-full px-2 py-2 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white">
+              <option value="cash">手元現金</option>
+              <option value="suica">Suica</option>
+            </select>
+            <select id="presetCategorySelect" class="w-full px-2 py-2 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl dark:text-white">
+              <option value="コンビニ・自販機">コンビニ・自販機</option>
+              <option value="食事・カフェ">食事・カフェ</option>
+              <option value="交通費">交通費</option>
+              <option value="趣味・遊び">趣味・遊び</option>
+              <option value="本・文具">本・文具</option>
+              <option value="ファッション">ファッション</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <button type="submit" id="savePresetBtn" class="tap-scale w-full py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold text-xs shadow-sm">
+            ボタンを保存する
+          </button>
+        </form>
+
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-bold text-slate-400">登録済みボタン（編集・削除）</p>
+          <div id="managePresetsList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- モーダル3: 残高棚卸し（実残高とのズレ調整）モーダル         -->
+    <!-- ========================================================= -->
+    <div id="reconcileModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl w-full max-w-[440px] rounded-t-[2rem] sm:rounded-[2rem] px-5 pt-3 pb-6 shadow-2xl border-t border-white/40 dark:border-white/10 space-y-4 animate-sheet">
+        <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto"></div>
+
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <h3 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+            <span>残高の棚卸し調整</span>
+          </h3>
+          <button id="closeReconcileModalBtn" type="button" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500" aria-label="閉じる">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">棚卸しする口座を選択</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-rec-acc="cash" class="reconcile-acc-btn tap-scale py-2 rounded-2xl border-2 border-sky-500 bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-xs font-extrabold">手元現金</button>
+              <button type="button" data-rec-acc="suica" class="reconcile-acc-btn tap-scale py-2 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 text-xs font-extrabold">Suica</button>
+              <button type="button" data-rec-acc="parent" class="reconcile-acc-btn tap-scale py-2 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 text-xs font-extrabold">親預け</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-100 dark:bg-slate-800 p-3 rounded-2xl flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-500">現在のアプリ上の残高</span>
+            <span id="reconcileCurrentAppBal" class="font-black text-slate-900 dark:text-white tabular-nums">¥0</span>
+          </div>
+
+          <div>
+            <label for="reconcileActualInput" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">実際の残高（財布やSuicaの今の金額）</label>
+            <div class="relative flex items-center">
+              <span class="absolute left-4 text-xl font-black text-slate-400">¥</span>
+              <input id="reconcileActualInput" type="number" inputmode="numeric" min="0" placeholder="0" class="w-full pl-9 pr-4 py-3 text-2xl font-black bg-slate-100 dark:bg-slate-800 border-2 border-indigo-500 rounded-2xl tabular-nums dark:text-white focus:outline-none" />
+            </div>
+          </div>
+
+          <div id="reconcileDiffBox" class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-between text-xs">
+            <span class="font-bold text-indigo-700 dark:text-indigo-300">ズレ（差額）</span>
+            <span id="reconcileDiffText" class="font-black text-indigo-700 dark:text-indigo-300 tabular-nums">¥0（一致しています）</span>
+          </div>
+
+          <button id="confirmReconcileBtn" type="button" class="tap-scale w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow-lg shadow-indigo-600/25">
+            差額を記録して残高を合わせる
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- モーダル4: CSV/JSONバックアップ促進アラートモーダル       -->
+    <!-- ========================================================= -->
+    <div id="backupReminderModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl w-full max-w-[380px] rounded-[2rem] p-5 shadow-2xl space-y-4 animate-sheet border border-emerald-500/30">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">定期バックアップのお知らせ</span>
+            <h3 class="text-base font-black text-slate-900 dark:text-white mt-0.5">データを書き出して保存しよう</h3>
+          </div>
+        </div>
+
+        <p id="backupReminderReasonText" class="text-xs font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+          記録が4回たまりました。ブラウザのデータ消去に備えてCSVやJSONファイルを保存しておきましょう。
+        </p>
+
+        <div class="space-y-2 pt-1">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="modalQuickCsvBtn" type="button" class="tap-scale py-3 px-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm flex items-center justify-center gap-1">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>CSV書き出し</span>
+            </button>
+            <button id="modalQuickJsonBtn" type="button" class="tap-scale py-3 px-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-sm flex items-center justify-center gap-1">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span>JSON書き出し</span>
+            </button>
+          </div>
+          <button id="goToBackupScreenBtn" type="button" class="tap-scale w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-extrabold text-xs flex items-center justify-center gap-1">
+            <span>設定のバックアップ画面へ移動</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+          <button id="dismissBackupReminderBtn" type="button" class="tap-scale w-full py-2 rounded-xl text-slate-400 font-bold text-[11px]">
+            あとで
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- モーダル5: 取引削除の確認モーダル                         -->
+    <!-- ========================================================= -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl w-full max-w-[360px] rounded-[2rem] p-5 shadow-2xl space-y-4 animate-sheet border border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-black text-slate-900 dark:text-white">この取引を削除しますか？</h3>
+            <p class="text-[11px] font-bold text-slate-400">全履歴から残高を自動再計算します</p>
+          </div>
+        </div>
+        <div id="deleteTargetSummary" class="bg-slate-100 dark:bg-slate-800 p-3 rounded-2xl text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="cancelDeleteTxBtn" type="button" class="tap-scale py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-extrabold text-xs">キャンセル</button>
+          <button id="confirmDeleteTxBtn" type="button" class="tap-scale py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs">削除する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- モーダル6: JSONインポート内容の確認＆復元前バックアップ   -->
+    <!-- ========================================================= -->
+    <div id="importConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl w-full max-w-[390px] rounded-[2rem] p-5 shadow-2xl space-y-4 animate-sheet border border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-black text-slate-900 dark:text-white">バックアップデータの復元確認</h3>
+            <p class="text-[11px] font-bold text-slate-400">検証に合格したデータを読み込みます</p>
+          </div>
+        </div>
+
+        <div id="importPreviewBox" class="bg-slate-100 dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs"></div>
+
+        <div class="space-y-2 pt-1">
+          <button id="backupAndRestoreBtn" type="button" class="tap-scale w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-md">
+            現在のデータをJSON保存してから復元
+          </button>
+          <button id="restoreDirectlyBtn" type="button" class="tap-scale w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-extrabold text-xs">
+            保存せずにそのまま復元する
+          </button>
+          <button id="cancelImportBtn" type="button" class="tap-scale w-full py-2 rounded-xl text-slate-400 font-bold text-[11px]">
+            キャンセル
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ore_no_okozukaicho_unified_v8_integrity';
+    const LEGACY_KEYS = ['ore_no_okozukaicho_unified_v7_svg', 'ore_no_okozukaicho_unified_v6'];
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+    const WEEKDAY_LABELS = ['日曜', '月曜', '火曜', '水曜', '木曜', '金曜', '土曜'];
+    const VALID_ACCOUNTS = ['parent', 'cash', 'suica'];
+    const VALID_TX_TYPES = ['expense', 'income', 'transfer', 'adjust'];
+
+    // =========================================================
+    // クリーンな 24x24 アウトライン SVG アイコン辞書
+    // =========================================================
+    const ICONS = {
+      bottle: '<path d="M10 2h4"/><path d="M12 2v3"/><path d="M9 5h6l1 4v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9l1-4Z"/><path d="M8 13h8"/>',
+      train: '<rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><path d="M8 15h.01"/><path d="M16 15h.01"/>',
+      store: '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
+      coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/>',
+      utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+      gamepad: '<line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/>',
+      book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+      music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+      gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+      bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+      coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+      sparkles: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>',
+      box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+      rotateCcw: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+      repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+      scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>'
+    };
+
+    const PICKABLE_ICON_KEYS = [
+      'bottle', 'train', 'store', 'coffee', 'utensils', 'gamepad',
+      'book', 'music', 'gift', 'bag', 'coins', 'sparkles'
+    ];
+
+    function renderSvgIcon(key, className = 'w-4 h-4') {
+      const safeKey = ICONS[key] ? key : 'box';
+      return `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[safeKey]}</svg>`;
+    }
+
+    const EXPENSE_CATEGORIES = [
+      { id: 'コンビニ・自販機', label: 'コンビニ・自販', iconKey: 'store', color: '#3b82f6' },
+      { id: '食事・カフェ', label: '食事・カフェ', iconKey: 'utensils', color: '#f59e0b' },
+      { id: '交通費', label: '交通費', iconKey: 'train', color: '#10b981' },
+      { id: '趣味・遊び', label: '趣味・遊び', iconKey: 'gamepad', color: '#8b5cf6' },
+      { id: '本・文具', label: '本・文具', iconKey: 'book', color: '#06b6d4' },
+      { id: 'ファッション', label: 'ファッション', iconKey: 'bag', color: '#ec4899' },
+      { id: 'その他', label: 'その他', iconKey: 'box', color: '#64748b' }
+    ];
+
+    const INCOME_CATEGORIES = [
+      { id: 'お小遣い', label: 'お小遣い', iconKey: 'coins', color: '#f59e0b' },
+      { id: 'お年玉・臨時', label: 'お年玉・臨時', iconKey: 'gift', color: '#8b5cf6' },
+      { id: 'おつり・返金', label: 'おつり・返金', iconKey: 'rotateCcw', color: '#10b981' },
+      { id: 'その他収入', label: 'その他収入', iconKey: 'sparkles', color: '#3b82f6' }
+    ];
+
+    function getDefaultPresets() {
+      return [
+        { id: 'p1', iconKey: 'bottle', name: '自販機', amount: 150, method: 'cash', category: 'コンビニ・自販機' },
+        { id: 'p2', iconKey: 'train', name: '電車・バス', amount: 200, method: 'suica', category: '交通費' },
+        { id: 'p3', iconKey: 'store', name: 'コンビニ', amount: 300, method: 'suica', category: 'コンビニ・自販機' },
+        { id: 'p4', iconKey: 'coffee', name: 'カフェ・軽食', amount: 500, method: 'cash', category: '食事・カフェ' }
+      ];
+    }
+
+    // アプリ状態（initialBalances + transactions から常に再計算される）
+    let state = {
+      initialBalances: { parent: 15000, cash: 3500, suica: 1500 },
+      parentBox: 15000,
+      cash: 3500,
+      suica: 1500,
+      budget: 30000,
+      theme: 'system',
+      txSinceBackup: 0,
+      lastBackupAt: Date.now(),
+      recurringRules: [],
+      skippedRecurring: [],
+      presets: getDefaultPresets(),
+      transactions: []
+    };
+
+    // UI状態
+    let activeTab = 'record';
+    let recordMode = 'expense';
+    let recordAccount = 'cash';
+    let selectedCategory = 'コンビニ・自販機';
+    let transferRoute = 'parentToCash';
+
+    const initialNow = new Date();
+    let calYear = initialNow.getFullYear();
+    let calMonth = initialNow.getMonth();
+    let selectedDateFilter = null;
+
+    let typeFilter = 'all';
+    let accFilter = 'all';
+    let searchQuery = '';
+
+    let activeQuickPreset = null;
+    let qcMethod = 'cash';
+    let selectedPresetIconKey = 'bottle';
+    let reconcileAccount = 'cash';
+    let pendingDeleteTxId = null;
+    let pendingImportData = null;
+    let resetConfirmPending = false;
+    const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+    // =========================================================
+    // コアエンジン1：初期残高＋全取引履歴からの残高再計算
+    // =========================================================
+    function applySingleTxEffect(balances, tx) {
+      const amt = Math.max(0, Math.floor(Number(tx.amount) || 0));
+      if (tx.type === 'expense') {
+        if (VALID_ACCOUNTS.includes(tx.account)) {
+          balances[tx.account] -= amt;
+        }
+      } else if (tx.type === 'income') {
+        if (VALID_ACCOUNTS.includes(tx.account)) {
+          balances[tx.account] += amt;
+        }
+      } else if (tx.type === 'adjust') {
+        // 棚卸し・残高調整：delta（正負の差分）を適用
+        const delta = Math.trunc(Number(tx.delta) || 0);
+        if (VALID_ACCOUNTS.includes(tx.account)) {
+          balances[tx.account] += delta;
+        }
+      } else if (tx.type === 'transfer') {
+        let fromAcc = tx.fromAccount;
+        let toAcc = tx.toAccount;
+        if (!fromAcc || !toAcc) {
+          if (tx.route === 'parentToCash') { fromAcc = 'parent'; toAcc = 'cash'; }
+          else if (tx.route === 'cashToSuica') { fromAcc = 'cash'; toAcc = 'suica'; }
+          else if (tx.route === 'cashToParent') { fromAcc = 'cash'; toAcc = 'parent'; }
+        }
+        if (VALID_ACCOUNTS.includes(fromAcc) && VALID_ACCOUNTS.includes(toAcc)) {
+          balances[fromAcc] -= amt;
+          balances[toAcc] += amt;
+        }
+      }
+    }
+
+    function recalculateBalances() {
+      const balances = {
+        parent: Math.trunc(Number(state.initialBalances?.parent) || 0),
+        cash: Math.trunc(Number(state.initialBalances?.cash) || 0),
+        suica: Math.trunc(Number(state.initialBalances?.suica) || 0)
+      };
+
+      // タイムスタンプ昇順（同時刻なら配列上の古い順＝後ろから前へ）でシミュレーション
+      const chronological = state.transactions
+        .map((tx, idx) => ({ tx, idx }))
+        .sort((a, b) => {
+          if (a.tx.timestamp !== b.tx.timestamp) return a.tx.timestamp - b.tx.timestamp;
+          return b.idx - a.idx;
+        })
+        .map(item => item.tx);
+
+      chronological.forEach(tx => applySingleTxEffect(balances, tx));
+
+      state.parentBox = balances.parent;
+      state.cash = balances.cash;
+      state.suica = balances.suica;
+      return balances;
+    }
+
+    // 既存データ（initialBalances がない旧バージョン）の安全な移行処理
+    function migrateLegacyBalancesIfNeeded() {
+      if (state.initialBalances && typeof state.initialBalances.parent === 'number') {
+        recalculateBalances();
+        return;
+      }
+      // 旧データでは現在の state.parentBox / cash / suica が正なので、履歴を逆算して initialBalances を確定させる
+      const simulatedDelta = { parent: 0, cash: 0, suica: 0 };
+      state.transactions.forEach(tx => applySingleTxEffect(simulatedDelta, tx));
+
+      state.initialBalances = {
+        parent: Math.trunc(Number(state.parentBox) || 0) - simulatedDelta.parent,
+        cash: Math.trunc(Number(state.cash) || 0) - simulatedDelta.cash,
+        suica: Math.trunc(Number(state.suica) || 0) - simulatedDelta.suica
+      };
+      recalculateBalances();
+    }
+
+    // =========================================================
+    // 初期化・ストレージ保護
+    // =========================================================
+    function initApp() {
+      loadState();
+      applyTheme();
+      initDates();
+      renderCategoryGrid();
+      renderPresetIconPicker();
+      bindEvents();
+
+      const recResult = processRecurringRules();
+      updateAllUI();
+
+      if (recResult.appliedCount > 0) {
+        showToast(`定期ルール ${recResult.appliedCount}件 を自動計上しました`);
+      }
+      if (recResult.skippedCount > 0) {
+        showToast(`残高不足のため定期支出 ${recResult.skippedCount}件 をスキップしました`, 'error');
+      }
+
+      checkMonthlyBackupReminder();
+    }
+
+    function initDates() {
+      const today = getTodayString();
+      document.getElementById('recordDateInput').value = today;
+      document.getElementById('transferDateInput').value = today;
+    }
+
+    function getTodayString() {
+      return formatDateYYYYMMDD(new Date());
+    }
+
+    function formatDateYYYYMMDD(dateObj) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+    }
+
+    function dateStringToTimestamp(dateStr) {
+      if (!dateStr) return Date.now();
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const now = new Date();
+      return new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds()).getTime();
+    }
+
+    function formatYen(num) {
+      return Number(num || 0).toLocaleString('ja-JP');
+    }
+
+    function loadState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const key of LEGACY_KEYS) {
+            const legacyRaw = localStorage.getItem(key);
+            if (legacyRaw) {
+              raw = legacyRaw;
+              break;
+            }
+          }
+        }
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          if (!Array.isArray(state.transactions)) state.transactions = [];
+          if (!Array.isArray(state.recurringRules)) state.recurringRules = [];
+          if (!Array.isArray(state.skippedRecurring)) state.skippedRecurring = [];
+          if (!Array.isArray(state.presets) || state.presets.length === 0) {
+            state.presets = getDefaultPresets();
+          }
+          state.presets = state.presets.map(p => ({
+            ...p,
+            iconKey: ICONS[p.iconKey] ? p.iconKey : 'bottle'
+          }));
+          migrateLegacyBalancesIfNeeded();
+          saveState();
+        } else {
+          state.lastBackupAt = Date.now();
+          recalculateBalances();
+          saveState();
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        showToast('保存データの読み込み中にエラーが発生しました', 'error');
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (e) {
+        console.error('Failed to save state:', e);
+        showToast('ブラウザへのデータ保存に失敗しました。容量不足またはプライベートモードの可能性があります。JSON保存をおすすめします。', 'error');
+        return false;
+      }
+    }
+
+    // =========================================================
+    // テーマ適用（ライト / ダーク / 端末に合わせる）
+    // =========================================================
+    function applyTheme() {
+      const root = document.documentElement;
+      const isDark = state.theme === 'dark' || (state.theme === 'system' && systemDarkMedia.matches);
+      root.classList.toggle('dark', isDark);
+
+      document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+        const choice = btn.dataset.themeChoice;
+        if (choice === state.theme) {
+          btn.className = 'theme-choice-btn tap-scale py-2.5 px-2 rounded-2xl border-2 border-indigo-500 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold flex flex-col items-center justify-center gap-1';
+        } else {
+          btn.className = 'theme-choice-btn tap-scale py-2.5 px-2 rounded-2xl border-2 border-slate-200/80 dark:border-slate-700/80 bg-white/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-xs font-extrabold flex flex-col items-center justify-center gap-1';
+        }
+      });
+    }
+
+    // =========================================================
+    // コアエンジン2：定期お小遣い・サブスクの自動計上＆残高不足保護
+    // =========================================================
+    function getNthWeekdayDate(year, month, nth, targetWeekday) {
+      let count = 0;
+      for (let d = 1; d <= 31; d++) {
+        const testDate = new Date(year, month, d);
+        if (testDate.getMonth() !== month) break;
+        if (testDate.getDay() === targetWeekday) {
+          count++;
+          if (count === nth) return testDate;
+        }
+      }
+      return null;
+    }
+
+    function getWeekCycleKey(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      d.setDate(d.getDate() - d.getDay());
+      return formatDateYYYYMMDD(d);
+    }
+
+    function getAccountBalance(acc) {
+      if (acc === 'parent') return state.parentBox;
+      if (acc === 'cash') return state.cash;
+      if (acc === 'suica') return state.suica;
+      return 0;
+    }
+
+    function executeRecurringRuleForCycle(rule, cycleKey, eventTimestamp) {
+      const amt = Math.max(1, Math.floor(Number(rule.amount) || 0));
+      if (rule.type === 'expense') {
+        const currentBal = getAccountBalance(rule.account);
+        if (currentBal < amt) {
+          // 残高不足の場合は計上せず、未処理リストへ記録（重複防止のためcycleKeyは更新する）
+          state.skippedRecurring.unshift({
+            id: 'skip-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            ruleId: rule.id,
+            name: rule.name,
+            account: rule.account,
+            amount: amt,
+            cycleKey,
+            timestamp: eventTimestamp
+          });
+          return 'skipped';
+        }
+      }
+
+      state.transactions.unshift({
+        id: 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        type: rule.type === 'income' ? 'income' : 'expense',
+        account: rule.account,
+        amount: amt,
+        category: rule.type === 'income' ? 'お小遣い' : 'その他',
+        memo: `定期: ${rule.name}`,
+        isRecurring: true,
+        timestamp: eventTimestamp
+      });
+      recalculateBalances();
+      return 'applied';
+    }
+
+    function processRecurringRules() {
+      if (!state.recurringRules || state.recurringRules.length === 0) {
+        return { appliedCount: 0, skippedCount: 0 };
+      }
+      const now = new Date();
+      const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const currentWeekKey = getWeekCycleKey(now);
+      const todayDate = now.getDate();
+      const todayWeekday = now.getDay();
+      const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+
+      let appliedCount = 0;
+      let skippedCount = 0;
+
+      state.recurringRules.forEach(rule => {
+        const freq = rule.frequency || 'monthly';
+
+        if (freq === 'weekly') {
+          const targetWeekday = Number(rule.weekday ?? 1);
+          if (rule.lastAppliedWeek !== currentWeekKey && todayWeekday >= targetWeekday) {
+            const eventDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (todayWeekday - targetWeekday), 9, 0, 0);
+            const res = executeRecurringRuleForCycle(rule, currentWeekKey, eventDate.getTime());
+            rule.lastAppliedWeek = currentWeekKey;
+            if (res === 'applied') appliedCount++;
+            else if (res === 'skipped') skippedCount++;
+          }
+        } else if (freq === 'monthlyNth') {
+          const nth = Number(rule.nth ?? 1);
+          const nthWeekday = Number(rule.nthWeekday ?? 5);
+          const targetDateObj = getNthWeekdayDate(now.getFullYear(), now.getMonth(), nth, nthWeekday);
+
+          if (targetDateObj && rule.lastAppliedMonth !== currentYM) {
+            const triggerTime = new Date(targetDateObj.getFullYear(), targetDateObj.getMonth(), targetDateObj.getDate(), 9, 0, 0).getTime();
+            if (now.getTime() >= triggerTime) {
+              const res = executeRecurringRuleForCycle(rule, currentYM, triggerTime);
+              rule.lastAppliedMonth = currentYM;
+              if (res === 'applied') appliedCount++;
+              else if (res === 'skipped') skippedCount++;
+            }
+          }
+        } else {
+          const effectiveDay = Math.min(Number(rule.day || 1), lastDayOfMonth);
+          if (rule.lastAppliedMonth !== currentYM && todayDate >= effectiveDay) {
+            const eventDate = new Date(now.getFullYear(), now.getMonth(), effectiveDay, 9, 0, 0);
+            const res = executeRecurringRuleForCycle(rule, currentYM, eventDate.getTime());
+            rule.lastAppliedMonth = currentYM;
+            if (res === 'applied') appliedCount++;
+            else if (res === 'skipped') skippedCount++;
+          }
+        }
+      });
+
+      if (appliedCount > 0 || skippedCount > 0) {
+        saveState();
+      }
+      return { appliedCount, skippedCount };
+    }
+
+    function retrySkippedRecurring(skipId) {
+      const idx = state.skippedRecurring.findIndex(s => s.id === skipId);
+      if (idx === -1) return;
+      const item = state.skippedRecurring[idx];
+      const currentBal = getAccountBalance(item.account);
+
+      if (currentBal < item.amount) {
+        showToast(`まだ残高が不足しています（必要額: ¥${formatYen(item.amount)}）`, 'error');
+        return;
+      }
+
+      state.transactions.unshift({
+        id: 'rec-retry-' + Date.now(),
+        type: 'expense',
+        account: item.account,
+        amount: item.amount,
+        category: 'その他',
+        memo: `定期(再計上): ${item.name}`,
+        isRecurring: true,
+        timestamp: Date.now()
+      });
+      state.skippedRecurring.splice(idx, 1);
+      recalculateBalances();
+      saveState();
+      updateAllUI();
+      showToast(`「${item.name}」を計上しました`);
+    }
+
+    function dismissSkippedRecurring(skipId) {
+      state.skippedRecurring = state.skippedRecurring.filter(s => s.id !== skipId);
+      saveState();
+      updateAllUI();
+      showToast('未処理通知を解除しました');
+    }
+
+    // =========================================================
+    // CSV/JSONバックアップ促進アラート（4回記録 または 30日経過）
+    // =========================================================
+    function trackRecordForBackup() {
+      state.txSinceBackup = (state.txSinceBackup || 0) + 1;
+      saveState();
+      if (state.txSinceBackup >= 4) {
+        openBackupReminderModal(`収入・支出の記録が ${state.txSinceBackup}回 たまりました。ブラウザのデータ消失に備えてCSVやJSONを書き出しておきましょう。`);
+      }
+    }
+
+    function checkMonthlyBackupReminder() {
+      const elapsed = Date.now() - (state.lastBackupAt || 0);
+      if (elapsed >= THIRTY_DAYS_MS) {
+        openBackupReminderModal('前回のバックアップから30日が経過しました。安全な記録保存のためCSVやJSONファイルを書き出しましょう。');
+      }
+    }
+
+    function openBackupReminderModal(reasonText) {
+      document.getElementById('backupReminderReasonText').textContent = reasonText;
+      document.getElementById('backupReminderModal').classList.remove('hidden');
+    }
+
+    // =========================================================
+    // UI全体更新
+    // =========================================================
+    function updateAllUI() {
+      recalculateBalances();
+      updateDashboard();
+      updateSkippedBannerAndList();
+      renderPresetGrid();
+      renderMiniHistory();
+      renderRecurringRulesList();
+      updateSettingsFields();
+
+      if (activeTab === 'analytics') {
+        renderUsedCalendar();
+        renderFullHistory();
+        renderAnalyticsSummary();
+        renderCategoryBreakdown();
+      }
+    }
+
+    function updateDashboard() {
+      const total = state.parentBox + state.cash + state.suica;
+      document.getElementById('totalBalanceDisplay').textContent = formatYen(total);
+      document.getElementById('parentBalanceDisplay').textContent = formatYen(state.parentBox);
+      document.getElementById('cashBalanceDisplay').textContent = formatYen(state.cash);
+      document.getElementById('suicaBalanceDisplay').textContent = formatYen(state.suica);
+
+      const now = new Date();
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+      const monthExpense = state.transactions
+        .filter(tx => tx.type === 'expense' && tx.timestamp >= monthStart)
+        .reduce((sum, tx) => sum + tx.amount, 0);
+
+      document.getElementById('monthExpenseBadge').textContent = `今月支出: ¥${formatYen(monthExpense)}`;
+
+      const budget = Math.max(100, state.budget || 30000);
+      const ratio = Math.min(100, Math.round((monthExpense / budget) * 100));
+      const remaining = budget - monthExpense;
+
+      document.getElementById('budgetRatioText').textContent = ratio;
+      document.getElementById('budgetProgressBar').style.width = `${ratio}%`;
+
+      const bar = document.getElementById('budgetProgressBar');
+      const remText = document.getElementById('budgetRemainingText');
+      const remCompact = document.getElementById('budgetRemainingCompact');
+      if (remaining >= 0) {
+        bar.className = 'h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full transition-all duration-300';
+        remText.className = 'text-emerald-400 font-bold tabular-nums';
+        remText.textContent = `残り ¥${formatYen(remaining)} / 上限 ¥${formatYen(budget)}`;
+        remCompact.className = 'text-[11px] font-extrabold text-emerald-400 tabular-nums';
+        remCompact.textContent = `予算残 ¥${formatYen(remaining)}`;
+      } else {
+        bar.className = 'h-full bg-gradient-to-r from-rose-500 to-amber-400 rounded-full transition-all duration-300';
+        remText.className = 'text-rose-400 font-bold tabular-nums';
+        remText.textContent = `¥${formatYen(Math.abs(remaining))} オーバー / 上限 ¥${formatYen(budget)}`;
+        remCompact.className = 'text-[11px] font-extrabold text-rose-400 tabular-nums';
+        remCompact.textContent = `¥${formatYen(Math.abs(remaining))} 超過`;
+      }
+    }
+
+    function updateSkippedBannerAndList() {
+      const count = state.skippedRecurring.length;
+      const banner = document.getElementById('skippedRecurringBanner');
+      const section = document.getElementById('skippedRecurringSection');
+      const list = document.getElementById('skippedRecurringList');
+
+      banner.classList.toggle('hidden', count === 0);
+      section.classList.toggle('hidden', count === 0);
+      document.getElementById('skippedCountBadge').textContent = count;
+
+      if (!list) return;
+      list.innerHTML = '';
+      const accNames = { parent: '親預け', cash: '手元現金', suica: 'Suica' };
+
+      state.skippedRecurring.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-white dark:bg-slate-800 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-800 text-xs';
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0 flex-1';
+
+        const titleEl = document.createElement('p');
+        titleEl.className = 'font-black text-slate-800 dark:text-white truncate';
+        titleEl.textContent = item.name;
+
+        const subEl = document.createElement('p');
+        subEl.className = 'text-[10px] font-bold text-slate-400';
+        subEl.textContent = `${accNames[item.account] || ''} ・ ¥${formatYen(item.amount)} (${item.cycleKey})`;
+
+        left.appendChild(titleEl);
+        left.appendChild(subEl);
+
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-1.5 shrink-0';
+
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'tap-scale px-2.5 py-1 rounded-lg bg-amber-500 text-white font-extrabold text-[10px]';
+        retryBtn.textContent = '再試行';
+        retryBtn.addEventListener('click', () => retrySkippedRecurring(item.id));
+
+        const dismissBtn = document.createElement('button');
+        dismissBtn.type = 'button';
+        dismissBtn.className = 'tap-scale px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 font-bold text-[10px]';
+        dismissBtn.textContent = '破棄';
+        dismissBtn.addEventListener('click', () => dismissSkippedRecurring(item.id));
+
+        right.appendChild(retryBtn);
+        right.appendChild(dismissBtn);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+    }
+
+    // =========================================================
+    // ワンタップ即記録ボタン描画（XSS安全なDOM構築）
+    // =========================================================
+    function renderPresetGrid() {
+      const grid = document.getElementById('presetGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      state.presets.forEach(preset => {
+        const isSuica = preset.method === 'suica';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `tap-scale p-2.5 rounded-2xl border text-left flex items-center justify-between gap-2 transition-all ${
+          isSuica
+            ? 'bg-emerald-500/[0.08] dark:bg-emerald-500/[0.12] border-emerald-500/25 hover:border-emerald-500/40'
+            : 'bg-sky-500/[0.08] dark:bg-sky-500/[0.12] border-sky-500/25 hover:border-sky-500/40'
+        }`;
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2 min-w-0';
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = `w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+          isSuica
+            ? 'bg-emerald-100 dark:bg-emerald-900/70 text-emerald-600 dark:text-emerald-300'
+            : 'bg-sky-100 dark:bg-sky-900/70 text-sky-600 dark:text-sky-300'
+        }`;
+        iconWrap.innerHTML = renderSvgIcon(preset.iconKey || 'bottle', 'w-4 h-4');
+
+        const textWrap = document.createElement('div');
+        textWrap.className = 'min-w-0';
+
+        const nameEl = document.createElement('p');
+        nameEl.className = 'text-xs font-black text-slate-800 dark:text-white truncate';
+        nameEl.textContent = preset.name;
+
+        const badgeEl = document.createElement('span');
+        badgeEl.className = `inline-block text-[9px] font-extrabold px-1.5 py-0.2 rounded ${
+          isSuica ? 'bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300' : 'bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300'
+        }`;
+        badgeEl.textContent = isSuica ? 'Suica' : '現金';
+
+        textWrap.appendChild(nameEl);
+        textWrap.appendChild(badgeEl);
+        left.appendChild(iconWrap);
+        left.appendChild(textWrap);
+
+        const priceEl = document.createElement('span');
+        priceEl.className = 'text-xs font-black text-slate-900 dark:text-white tabular-nums shrink-0';
+        priceEl.textContent = `¥${formatYen(preset.amount)}`;
+
+        btn.appendChild(left);
+        btn.appendChild(priceEl);
+        btn.addEventListener('click', () => openQuickConfirmModal(preset));
+        grid.appendChild(btn);
+      });
+    }
+
+    // =========================================================
+    // カテゴリグリッド描画
+    // =========================================================
+    function renderCategoryGrid() {
+      const grid = document.getElementById('categoryGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const list = recordMode === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+      if (!list.some(c => c.id === selectedCategory)) {
+        selectedCategory = list[0].id;
+      }
+
+      list.forEach(cat => {
+        const isSelected = cat.id === selectedCategory;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `tap-scale py-2 px-1 rounded-xl border-2 text-center transition-all flex flex-col items-center justify-center gap-1 ${
+          isSelected
+            ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-black'
+            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold'
+        }`;
+        btn.innerHTML = renderSvgIcon(cat.iconKey, 'w-4 h-4');
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'text-[10px] leading-tight truncate w-full';
+        labelSpan.textContent = cat.label;
+        btn.appendChild(labelSpan);
+
+        btn.addEventListener('click', () => {
+          selectedCategory = cat.id;
+          renderCategoryGrid();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function updateRecordModeUI() {
+      document.querySelectorAll('.record-mode-btn').forEach(btn => {
+        const isCurrent = btn.dataset.recordMode === recordMode;
+        btn.className = isCurrent
+          ? 'record-mode-btn tap-scale py-2 px-2 rounded-lg text-xs font-extrabold transition-all bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm flex items-center justify-center gap-1.5'
+          : 'record-mode-btn tap-scale py-2 px-2 rounded-lg text-xs font-extrabold transition-all text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5';
+      });
+
+      const accLabel = document.getElementById('recordAccountLabel');
+      const submitBtn = document.getElementById('recordSubmitBtn');
+      const submitText = document.getElementById('recordSubmitText');
+
+      if (recordMode === 'expense') {
+        accLabel.textContent = '支払い口座';
+        submitBtn.className = 'tap-scale w-full py-3.5 px-4 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2';
+        submitText.textContent = '支出を記録する';
+        setRecordAccount('cash');
+      } else {
+        accLabel.textContent = '入金先口座（基本は親預け貯金箱）';
+        submitBtn.className = 'tap-scale w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2';
+        submitText.textContent = '収入を記録する';
+        setRecordAccount('parent');
+      }
+      renderCategoryGrid();
+    }
+
+    function setRecordAccount(acc) {
+      recordAccount = acc;
+      const colorMap = {
+        cash: 'border-sky-500 bg-sky-50/90 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 shadow-sm',
+        suica: 'border-emerald-500 bg-emerald-50/90 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 shadow-sm',
+        parent: 'border-violet-500 bg-violet-50/90 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 shadow-sm'
+      };
+      document.querySelectorAll('.record-account-btn').forEach(btn => {
+        const choice = btn.dataset.accountChoice;
+        btn.className = choice === recordAccount
+          ? `record-account-btn tap-scale py-2.5 px-2 rounded-2xl border-2 ${colorMap[choice]} font-extrabold text-xs flex flex-col items-center justify-center gap-1`
+          : 'record-account-btn tap-scale py-2.5 px-2 rounded-2xl border-2 border-slate-200/80 dark:border-slate-700/80 bg-white/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 font-extrabold text-xs flex flex-col items-center justify-center gap-1';
+      });
+    }
+
+    // =========================================================
+    // 直近の記録 & 全履歴描画（XSS安全な textContent 構築）
+    // =========================================================
+    function getCategoryIconKey(categoryName) {
+      const foundExp = EXPENSE_CATEGORIES.find(c => c.id === categoryName);
+      if (foundExp) return foundExp.iconKey;
+      const foundInc = INCOME_CATEGORIES.find(c => c.id === categoryName);
+      if (foundInc) return foundInc.iconKey;
+      return 'box';
+    }
+
+    function formatTxBadgeAndAmount(tx) {
+      const accNames = { parent: '親預け', cash: '手元現金', suica: 'Suica' };
+      if (tx.type === 'adjust' || tx.isReconcile) {
+        const delta = tx.type === 'adjust'
+          ? Math.trunc(Number(tx.delta) || 0)
+          : (tx.type === 'income' ? tx.amount : -tx.amount);
+        return {
+          title: tx.memo || '残高調整（棚卸し）',
+          sub: `${accNames[tx.account] || ''} ・ 棚卸し調整`,
+          amountText: `${delta >= 0 ? '+' : '-'}¥${formatYen(Math.abs(delta))}`,
+          amountClass: 'text-indigo-600 dark:text-indigo-400',
+          iconKey: 'scale',
+          iconBg: 'bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400'
+        };
+      }
+      if (tx.type === 'expense') {
+        return {
+          title: tx.memo || tx.category || '支出',
+          sub: `${accNames[tx.account] || ''} ・ ${tx.category || ''}`,
+          amountText: `-¥${formatYen(tx.amount)}`,
+          amountClass: 'text-rose-600 dark:text-rose-400',
+          iconKey: tx.iconKey || getCategoryIconKey(tx.category),
+          iconBg: 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400'
+        };
+      } else if (tx.type === 'income') {
+        return {
+          title: tx.memo || tx.category || '収入',
+          sub: `${accNames[tx.account] || ''}へ入金 ・ ${tx.category || ''}`,
+          amountText: `+¥${formatYen(tx.amount)}`,
+          amountClass: 'text-amber-600 dark:text-amber-400',
+          iconKey: tx.iconKey || getCategoryIconKey(tx.category),
+          iconBg: 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400'
+        };
+      } else {
+        const routeNames = {
+          parentToCash: '親預け -> 手元現金',
+          cashToSuica: '手元現金 -> Suica',
+          cashToParent: '手元現金 -> 親預け'
+        };
+        const subLabel = tx.route === 'custom'
+          ? `${accNames[tx.fromAccount] || ''} -> ${accNames[tx.toAccount] || ''}`
+          : (routeNames[tx.route] || '口座間移動');
+        return {
+          title: tx.memo || subLabel,
+          sub: subLabel,
+          amountText: `¥${formatYen(tx.amount)}`,
+          amountClass: 'text-violet-600 dark:text-violet-400',
+          iconKey: 'repeat',
+          iconBg: 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400'
+        };
+      }
+    }
+
+    function buildSafeTxRow(tx, dateStr, showDeleteBtn) {
+      const info = formatTxBadgeAndAmount(tx);
+      const row = document.createElement('div');
+      row.className = 'ios-card px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2';
+
+      const left = document.createElement('div');
+      left.className = 'flex items-center gap-2.5 min-w-0 flex-1';
+
+      const iconWrap = document.createElement('div');
+      iconWrap.className = `w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${info.iconBg}`;
+      iconWrap.innerHTML = renderSvgIcon(info.iconKey, 'w-4 h-4');
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'min-w-0';
+
+      const titleEl = document.createElement('p');
+      titleEl.className = 'text-xs font-extrabold text-slate-800 dark:text-white truncate';
+      titleEl.textContent = info.title;
+
+      const subEl = document.createElement('p');
+      subEl.className = 'text-[10px] font-bold text-slate-400 truncate';
+      subEl.textContent = `${dateStr} ・ ${info.sub}`;
+
+      textWrap.appendChild(titleEl);
+      textWrap.appendChild(subEl);
+      left.appendChild(iconWrap);
+      left.appendChild(textWrap);
+
+      const right = document.createElement('div');
+      right.className = 'flex items-center gap-2 shrink-0';
+
+      const amtEl = document.createElement('span');
+      amtEl.className = `text-xs font-black tabular-nums ${info.amountClass}`;
+      amtEl.textContent = info.amountText;
+      right.appendChild(amtEl);
+
+      if (showDeleteBtn) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-1.5 py-1 rounded-lg text-[10px] font-bold text-slate-400 hover:text-rose-500';
+        delBtn.textContent = '削除';
+        delBtn.addEventListener('click', () => openDeleteConfirmModal(tx));
+        right.appendChild(delBtn);
+      }
+
+      row.appendChild(left);
+      row.appendChild(right);
+      return row;
+    }
+
+    function renderMiniHistory() {
+      const list = document.getElementById('miniHistoryList');
+      if (!list) return;
+      list.innerHTML = '';
+
+      const latest = state.transactions.slice(0, 3);
+      if (latest.length === 0) {
+        const emptyP = document.createElement('p');
+        emptyP.className = 'text-[11px] text-slate-400 text-center py-3 ios-card rounded-2xl';
+        emptyP.textContent = 'まだ記録がありません';
+        list.appendChild(emptyP);
+        return;
+      }
+
+      latest.forEach(tx => {
+        const dateStr = formatDateYYYYMMDD(new Date(tx.timestamp)).slice(5).replace('-', '/');
+        list.appendChild(buildSafeTxRow(tx, dateStr, false));
+      });
+    }
+
+    function renderFullHistory() {
+      const list = document.getElementById('fullHistoryList');
+      const emptyEl = document.getElementById('emptyHistoryState');
+      const countLabel = document.getElementById('historyCountLabel');
+      const clearDateBtn = document.getElementById('clearDateFilterBtn');
+      const clearDateLabel = document.getElementById('clearDateFilterLabel');
+      if (!list) return;
+
+      clearDateBtn.classList.toggle('hidden', !selectedDateFilter);
+      if (selectedDateFilter) {
+        clearDateLabel.textContent = `${selectedDateFilter.slice(5).replace('-', '/')} 絞込解除`;
+      }
+
+      const filtered = state.transactions.filter(tx => {
+        if (selectedDateFilter && formatDateYYYYMMDD(new Date(tx.timestamp)) !== selectedDateFilter) return false;
+        if (typeFilter !== 'all') {
+          if (typeFilter === 'expense' && tx.type !== 'expense') return false;
+          if (typeFilter === 'income' && tx.type !== 'income') return false;
+          if (typeFilter === 'transfer' && tx.type !== 'transfer') return false;
+        }
+        if (accFilter !== 'all') {
+          if (tx.type === 'transfer') {
+            if (tx.route === 'custom') {
+              if (tx.fromAccount !== accFilter && tx.toAccount !== accFilter) return false;
+            } else {
+              if (accFilter === 'parent' && !['parentToCash', 'cashToParent'].includes(tx.route)) return false;
+              if (accFilter === 'suica' && tx.route !== 'cashToSuica') return false;
+              if (accFilter === 'cash' && !['parentToCash', 'cashToSuica', 'cashToParent'].includes(tx.route)) return false;
+            }
+          } else if (tx.account !== accFilter) {
+            return false;
+          }
+        }
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const hay = `${tx.memo || ''} ${tx.category || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      countLabel.textContent = `${filtered.length}件`;
+      list.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      filtered.forEach(tx => {
+        const dateStr = formatDateYYYYMMDD(new Date(tx.timestamp));
+        list.appendChild(buildSafeTxRow(tx, dateStr, true));
+      });
+    }
+
+    function openDeleteConfirmModal(tx) {
+      pendingDeleteTxId = tx.id;
+      const info = formatTxBadgeAndAmount(tx);
+      const dateStr = formatDateYYYYMMDD(new Date(tx.timestamp));
+      const box = document.getElementById('deleteTargetSummary');
+      box.textContent = `${dateStr} ｜ ${info.title}（${info.amountText}）`;
+      document.getElementById('deleteConfirmModal').classList.remove('hidden');
+    }
+
+    function executeDeleteTransaction(id) {
+      const idx = state.transactions.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      state.transactions.splice(idx, 1);
+      recalculateBalances();
+      saveState();
+      updateAllUI();
+      showToast('履歴を削除し、全履歴から残高を再計算しました');
+    }
+
+    // =========================================================
+    // 使ったカレンダー描画
+    // =========================================================
+    function renderUsedCalendar() {
+      const grid = document.getElementById('usedCalendarGrid');
+      const title = document.getElementById('calMonthTitle');
+      if (!grid) return;
+
+      title.textContent = `${calYear}年${calMonth + 1}月`;
+      grid.innerHTML = '';
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayStr = getTodayString();
+
+      const dailyExpense = {};
+      const dailyIncome = {};
+      state.transactions.forEach(tx => {
+        const dStr = formatDateYYYYMMDD(new Date(tx.timestamp));
+        if (tx.type === 'expense') {
+          dailyExpense[dStr] = (dailyExpense[dStr] || 0) + tx.amount;
+        } else if (tx.type === 'income') {
+          dailyIncome[dStr] = (dailyIncome[dStr] || 0) + tx.amount;
+        }
+      });
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const exp = dailyExpense[dateStr] || 0;
+        const inc = dailyIncome[dateStr] || 0;
+        const isSelected = selectedDateFilter === dateStr;
+        const isPastOrToday = dateStr <= todayStr;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `tap-scale p-1 rounded-xl border text-center flex flex-col items-center justify-between min-h-[46px] transition-all ${
+          isSelected
+            ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950 ring-2 ring-indigo-400/50'
+            : 'border-slate-100 dark:border-slate-700/70 bg-slate-50/60 dark:bg-slate-900/60'
+        }`;
+
+        const topRow = document.createElement('div');
+        topRow.className = 'w-full flex items-center justify-between px-0.5';
+
+        const dayNumSpan = document.createElement('span');
+        dayNumSpan.className = `text-[10px] font-extrabold ${dateStr === todayStr ? 'text-indigo-600 dark:text-indigo-400 underline' : 'text-slate-600 dark:text-slate-300'}`;
+        dayNumSpan.textContent = String(d);
+        topRow.appendChild(dayNumSpan);
+
+        if (inc > 0) {
+          const dot = document.createElement('span');
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          topRow.appendChild(dot);
+        }
+
+        const subSpan = document.createElement('span');
+        if (exp > 0) {
+          subSpan.className = 'text-[9px] font-black text-rose-600 dark:text-rose-400 tabular-nums leading-none';
+          subSpan.textContent = `¥${exp >= 10000 ? Math.round(exp / 1000) + 'k' : exp}`;
+        } else if (isPastOrToday) {
+          subSpan.className = 'text-[8px] font-extrabold text-emerald-500 leading-none';
+          subSpan.textContent = '¥0';
+        } else {
+          subSpan.className = 'text-[8px] text-transparent leading-none';
+          subSpan.textContent = '-';
+        }
+
+        cell.appendChild(topRow);
+        cell.appendChild(subSpan);
+
+        cell.addEventListener('click', () => {
+          selectedDateFilter = selectedDateFilter === dateStr ? null : dateStr;
+          renderUsedCalendar();
+          renderFullHistory();
+        });
+        grid.appendChild(cell);
+      }
+    }
+
+    // =========================================================
+    // 分析サマリー & カテゴリ別支出内訳バー
+    // =========================================================
+    function getViewedMonthRange() {
+      const start = new Date(calYear, calMonth, 1).getTime();
+      const end = new Date(calYear, calMonth + 1, 1).getTime();
+      return { start, end };
+    }
+
+    function renderAnalyticsSummary() {
+      const { start, end } = getViewedMonthRange();
+
+      let monthIncome = 0;
+      let monthExpense = 0;
+      let parentNet = 0;
+      let cashSpend = 0;
+      let suicaSpend = 0;
+
+      state.transactions.forEach(tx => {
+        if (tx.timestamp >= start && tx.timestamp < end) {
+          if (tx.type === 'income') {
+            monthIncome += tx.amount;
+            if (tx.account === 'parent') parentNet += tx.amount;
+          } else if (tx.type === 'expense') {
+            monthExpense += tx.amount;
+            if (tx.account === 'parent') parentNet -= tx.amount;
+            if (tx.account === 'cash') cashSpend += tx.amount;
+            if (tx.account === 'suica') suicaSpend += tx.amount;
+          } else if (tx.type === 'transfer') {
+            if (tx.route === 'parentToCash') parentNet -= tx.amount;
+            else if (tx.route === 'cashToParent') parentNet += tx.amount;
+            else if (tx.route === 'custom') {
+              if (tx.fromAccount === 'parent') parentNet -= tx.amount;
+              if (tx.toAccount === 'parent') parentNet += tx.amount;
+            }
+          }
+        }
+      });
+
+      document.getElementById('statMonthIncome').textContent = `¥${formatYen(monthIncome)}`;
+      document.getElementById('statMonthExpense').textContent = `¥${formatYen(monthExpense)}`;
+      document.getElementById('statParentNet').textContent = `${parentNet >= 0 ? '+' : '-'}¥${formatYen(Math.abs(parentNet))}`;
+
+      const totalCashSuica = cashSpend + suicaSpend;
+      const cashPct = totalCashSuica > 0 ? Math.round((cashSpend / totalCashSuica) * 100) : 50;
+      const suicaPct = totalCashSuica > 0 ? 100 - cashPct : 50;
+
+      document.getElementById('cashSpendPercent').textContent = totalCashSuica > 0 ? cashPct : 0;
+      document.getElementById('suicaSpendPercent').textContent = totalCashSuica > 0 ? suicaPct : 0;
+      document.getElementById('cashSpendYen').textContent = `¥${formatYen(cashSpend)}`;
+      document.getElementById('suicaSpendYen').textContent = `¥${formatYen(suicaSpend)}`;
+      document.getElementById('cashRatioBar').style.width = `${cashPct}%`;
+      document.getElementById('suicaRatioBar').style.width = `${suicaPct}%`;
+    }
+
+    function renderCategoryBreakdown() {
+      const breakdownList = document.getElementById('categoryBreakdownList');
+      const chartLabel = document.getElementById('chartMonthLabel');
+      if (!breakdownList) return;
+
+      chartLabel.textContent = `${calYear}年${calMonth + 1}月`;
+      const { start, end } = getViewedMonthRange();
+      const catTotals = {};
+      EXPENSE_CATEGORIES.forEach(c => { catTotals[c.id] = 0; });
+
+      state.transactions.forEach(tx => {
+        if (tx.type === 'expense' && tx.timestamp >= start && tx.timestamp < end) {
+          const key = catTotals[tx.category] !== undefined ? tx.category : 'その他';
+          catTotals[key] += tx.amount;
+        }
+      });
+
+      const activeCats = EXPENSE_CATEGORIES.filter(c => catTotals[c.id] > 0);
+      breakdownList.innerHTML = '';
+
+      if (activeCats.length === 0) {
+        const emptyP = document.createElement('p');
+        emptyP.className = 'text-xs font-bold text-slate-400 text-center py-4';
+        emptyP.textContent = 'この月の支出データがまだありません';
+        breakdownList.appendChild(emptyP);
+        return;
+      }
+
+      const total = activeCats.reduce((s, c) => s + catTotals[c.id], 0);
+      activeCats.sort((a, b) => catTotals[b.id] - catTotals[a.id]).forEach(c => {
+        const pct = Math.round((catTotals[c.id] / total) * 100);
+        const item = document.createElement('div');
+        item.className = 'space-y-1';
+
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between text-xs';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2';
+        left.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color}"></span><span class="text-slate-600 dark:text-slate-300">${renderSvgIcon(c.iconKey, 'w-3.5 h-3.5')}</span>`;
+        const catNameSpan = document.createElement('span');
+        catNameSpan.className = 'font-bold text-slate-700 dark:text-slate-200';
+        catNameSpan.textContent = c.id;
+        left.appendChild(catNameSpan);
+
+        const right = document.createElement('span');
+        right.className = 'font-black text-slate-900 dark:text-white tabular-nums';
+        right.textContent = `¥${formatYen(catTotals[c.id])} (${pct}%)`;
+
+        top.appendChild(left);
+        top.appendChild(right);
+
+        const barTrack = document.createElement('div');
+        barTrack.className = 'w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden';
+        const barFill = document.createElement('div');
+        barFill.className = 'h-full rounded-full transition-all duration-300';
+        barFill.style.width = `${pct}%`;
+        barFill.style.backgroundColor = c.color;
+        barTrack.appendChild(barFill);
+
+        item.appendChild(top);
+        item.appendChild(barTrack);
+        breakdownList.appendChild(item);
+      });
+    }
+
+    // =========================================================
+    // 定期ルールリスト描画（XSS安全な DOM 構築）
+    // =========================================================
+    function renderRecurringRulesList() {
+      const list = document.getElementById('recurringRulesList');
+      if (!list) return;
+      list.innerHTML = '';
+
+      if (!state.recurringRules || state.recurringRules.length === 0) {
+        const emptyP = document.createElement('p');
+        emptyP.className = 'text-[11px] text-slate-400 py-1.5 text-center';
+        emptyP.textContent = '登録された定期ルールはまだありません';
+        list.appendChild(emptyP);
+        return;
+      }
+
+      const accMap = { parent: '親預け', cash: '手元現金', suica: 'Suica' };
+      state.recurringRules.forEach(rule => {
+        const freq = rule.frequency || 'monthly';
+        let scheduleBadge = `毎月${rule.day}日`;
+        if (freq === 'weekly') {
+          scheduleBadge = `毎週${WEEKDAY_LABELS[Number(rule.weekday ?? 1)]}`;
+        } else if (freq === 'monthlyNth') {
+          scheduleBadge = `毎月第${rule.nth || 1}${WEEKDAY_LABELS[Number(rule.nthWeekday ?? 5)]}`;
+        }
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-slate-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700 text-xs';
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0 flex-1';
+
+        const topLine = document.createElement('div');
+        topLine.className = 'flex items-center gap-1.5';
+
+        const badge = document.createElement('span');
+        badge.className = `px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 ${
+          rule.type === 'income'
+            ? 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300'
+            : 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'
+        }`;
+        badge.textContent = scheduleBadge;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'font-extrabold text-slate-800 dark:text-white truncate';
+        nameSpan.textContent = rule.name;
+
+        topLine.appendChild(badge);
+        topLine.appendChild(nameSpan);
+
+        const subP = document.createElement('p');
+        subP.className = 'text-[10px] font-bold text-slate-400 mt-0.5';
+        subP.textContent = `${accMap[rule.account] || ''} ・ ${rule.type === 'income' ? '+' : '-'}¥${formatYen(rule.amount)}`;
+
+        left.appendChild(topLine);
+        left.appendChild(subP);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-2 py-1 text-[11px] font-bold text-slate-400 hover:text-rose-500 shrink-0';
+        delBtn.textContent = '削除';
+        delBtn.addEventListener('click', () => {
+          state.recurringRules = state.recurringRules.filter(r => r.id !== rule.id);
+          saveState();
+          renderRecurringRulesList();
+          showToast('定期ルールを削除しました');
+        });
+
+        row.appendChild(left);
+        row.appendChild(delBtn);
+        list.appendChild(row);
+      });
+    }
+
+    function updateSettingsFields() {
+      document.getElementById('editBudgetInput').value = state.budget;
+      document.getElementById('editParentInput').value = state.parentBox;
+      document.getElementById('editCashInput').value = state.cash;
+      document.getElementById('editSuicaInput').value = state.suica;
+
+      const d = new Date(state.lastBackupAt || Date.now());
+      document.getElementById('backupStatusBadge').textContent = `記録: ${state.txSinceBackup || 0}/4回 ・ 最終: ${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    // =========================================================
+    // タブ切替
+    // =========================================================
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-view').forEach(el => {
+        el.classList.toggle('hidden', el.id !== `view-${tabName}`);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabName;
+        btn.className = isCurrent
+          ? 'nav-tab tap-scale flex flex-col items-center justify-center gap-0.5 py-1 text-indigo-600 dark:text-indigo-400 font-extrabold'
+          : 'nav-tab tap-scale flex flex-col items-center justify-center gap-0.5 py-1 text-slate-400 dark:text-slate-500 font-bold';
+      });
+
+      if (tabName === 'analytics') {
+        renderUsedCalendar();
+        renderFullHistory();
+        renderAnalyticsSummary();
+        renderCategoryBreakdown();
+      } else if (tabName === 'settings') {
+        updateSettingsFields();
+        renderRecurringRulesList();
+        updateSkippedBannerAndList();
+      }
+    }
+
+    // =========================================================
+    // モーダル制御
+    // =========================================================
+    function openQuickConfirmModal(preset) {
+      activeQuickPreset = preset;
+      document.getElementById('qcIconBox').innerHTML = renderSvgIcon(preset.iconKey || 'bottle', 'w-5 h-5');
+      document.getElementById('qcTitle').textContent = preset.name;
+      document.getElementById('qcCategoryBadge').textContent = `カテゴリ: ${preset.category}`;
+      document.getElementById('qcAmountInput').value = preset.amount;
+      document.getElementById('qcMemoInput').value = preset.name;
+      setQcMethod(preset.method || 'cash');
+      document.getElementById('quickConfirmModal').classList.remove('hidden');
+    }
+
+    function setQcMethod(method) {
+      qcMethod = method;
+      document.querySelectorAll('.qc-method-btn').forEach(btn => {
+        const isSelected = btn.dataset.qcMethod === method;
+        if (isSelected) {
+          btn.className = `qc-method-btn tap-scale py-2 rounded-xl border-2 ${
+            method === 'suica'
+              ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+              : 'border-sky-500 bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300'
+          } text-xs font-extrabold`;
+        } else {
+          btn.className = 'qc-method-btn tap-scale py-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 text-xs font-extrabold';
+        }
+      });
+    }
+
+    function renderPresetIconPicker() {
+      const grid = document.getElementById('presetIconPickerGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      PICKABLE_ICON_KEYS.forEach(key => {
+        const isSelected = key === selectedPresetIconKey;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `tap-scale py-2 rounded-xl border-2 flex items-center justify-center transition-all ${
+          isSelected
+            ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300'
+            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+        }`;
+        btn.innerHTML = renderSvgIcon(key, 'w-4 h-4');
+        btn.addEventListener('click', () => {
+          selectedPresetIconKey = key;
+          renderPresetIconPicker();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function openManagePresetsModal() {
+      selectedPresetIconKey = 'bottle';
+      renderPresetIconPicker();
+      renderManagePresetsList();
+      document.getElementById('managePresetsModal').classList.remove('hidden');
+    }
+
+    function renderManagePresetsList() {
+      const list = document.getElementById('managePresetsList');
+      list.innerHTML = '';
+      state.presets.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-slate-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700 text-xs';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2 min-w-0';
+        left.innerHTML = `<span class="text-slate-600 dark:text-slate-300 shrink-0">${renderSvgIcon(p.iconKey || 'bottle', 'w-4 h-4')}</span>`;
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'font-extrabold text-slate-800 dark:text-white truncate';
+        nameSpan.textContent = p.name;
+        const priceSpan = document.createElement('span');
+        priceSpan.className = 'text-slate-400 tabular-nums shrink-0';
+        priceSpan.textContent = `¥${formatYen(p.amount)}`;
+        left.appendChild(nameSpan);
+        left.appendChild(priceSpan);
+
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-1.5 shrink-0';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'px-2 py-1 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-bold text-[10px]';
+        editBtn.textContent = '編集';
+        editBtn.addEventListener('click', () => {
+          document.getElementById('editingPresetId').value = p.id;
+          selectedPresetIconKey = p.iconKey || 'bottle';
+          renderPresetIconPicker();
+          document.getElementById('presetNameInput').value = p.name;
+          document.getElementById('presetAmountInput').value = p.amount;
+          document.getElementById('presetMethodSelect').value = p.method;
+          document.getElementById('presetCategorySelect').value = p.category;
+          document.getElementById('presetFormTitle').textContent = `「${p.name}」を編集中`;
+          document.getElementById('cancelPresetEditBtn').classList.remove('hidden');
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-2 py-1 rounded bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-300 font-bold text-[10px]';
+        delBtn.textContent = '削除';
+        delBtn.addEventListener('click', () => {
+          state.presets = state.presets.filter(item => item.id !== p.id);
+          saveState();
+          renderPresetGrid();
+          renderManagePresetsList();
+          showToast('ボタンを削除しました');
+        });
+
+        right.appendChild(editBtn);
+        right.appendChild(delBtn);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+    }
+
+    function openReconcileModal() {
+      setReconcileAccount('cash');
+      document.getElementById('reconcileModal').classList.remove('hidden');
+    }
+
+    function setReconcileAccount(acc) {
+      reconcileAccount = acc;
+      document.querySelectorAll('.reconcile-acc-btn').forEach(btn => {
+        const isSelected = btn.dataset.recAcc === acc;
+        btn.className = isSelected
+          ? 'reconcile-acc-btn tap-scale py-2 rounded-xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold'
+          : 'reconcile-acc-btn tap-scale py-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 text-xs font-extrabold';
+      });
+
+      const currentBal = getAccountBalance(acc);
+      document.getElementById('reconcileCurrentAppBal').textContent = `¥${formatYen(currentBal)}`;
+      document.getElementById('reconcileActualInput').value = currentBal;
+      updateReconcileDiff();
+    }
+
+    function updateReconcileDiff() {
+      const currentBal = getAccountBalance(reconcileAccount);
+      const actualVal = Math.max(0, Math.floor(Number(document.getElementById('reconcileActualInput').value || 0)));
+      const diff = actualVal - currentBal;
+      const diffText = document.getElementById('reconcileDiffText');
+
+      if (diff === 0) {
+        diffText.textContent = '¥0（一致しています）';
+      } else if (diff > 0) {
+        diffText.textContent = `+¥${formatYen(diff)}（実際の方が多い）`;
+      } else {
+        diffText.textContent = `-¥${formatYen(Math.abs(diff))}（使途不明・不足分）`;
+      }
+    }
+
+    // =========================================================
+    // コアエンジン3：CSV残高推移書き出し & 厳密なJSONバリデーション
+    // =========================================================
+    function exportCSV() {
+      recalculateBalances();
+      const total = state.parentBox + state.cash + state.suica;
+
+      // 時系列順で各取引後の残高スナップショットを計算
+      const balances = {
+        parent: Math.trunc(Number(state.initialBalances?.parent) || 0),
+        cash: Math.trunc(Number(state.initialBalances?.cash) || 0),
+        suica: Math.trunc(Number(state.initialBalances?.suica) || 0)
+      };
+
+      const chronological = state.transactions
+        .map((tx, idx) => ({ tx, idx }))
+        .sort((a, b) => {
+          if (a.tx.timestamp !== b.tx.timestamp) return a.tx.timestamp - b.tx.timestamp;
+          return b.idx - a.idx;
+        })
+        .map(item => item.tx);
+
+      const snapshotMap = new Map();
+      chronological.forEach(tx => {
+        applySingleTxEffect(balances, tx);
+        snapshotMap.set(tx.id, {
+          parent: balances.parent,
+          cash: balances.cash,
+          suica: balances.suica,
+          total: balances.parent + balances.cash + balances.suica
+        });
+      });
+
+      const summarySection = [
+        ['【現在の残高サマリー】', `出力日: ${getTodayString()}`],
+        ['資産総額(合計)', '親預け残高', '手元現金残高', 'Suica残高'],
+        [total, state.parentBox, state.cash, state.suica],
+        []
+      ];
+
+      const headers = ['日付', '種別', '口座', 'カテゴリ', '金額', 'メモ', '取引後_親預け', '取引後_手元現金', '取引後_Suica', '取引後_資産合計'];
+      const typeMap = { expense: '支出', income: '収入', transfer: '資金移動', adjust: '残高調整' };
+      const accMap = { parent: '親預け', cash: '手元現金', suica: 'Suica' };
+
+      const rows = state.transactions.map(tx => {
+        const snap = snapshotMap.get(tx.id) || { parent: '', cash: '', suica: '', total: '' };
+        const signedAmt = tx.type === 'adjust' ? (tx.delta || 0) : tx.amount;
+        return [
+          formatDateYYYYMMDD(new Date(tx.timestamp)),
+          typeMap[tx.type] || tx.type,
+          tx.type === 'transfer'
+            ? (tx.route === 'custom' ? `${accMap[tx.fromAccount] || ''}->${accMap[tx.toAccount] || ''}` : (tx.route || ''))
+            : (accMap[tx.account] || ''),
+          tx.category || '',
+          signedAmt,
+          `"${String(tx.memo || '').replace(/"/g, '""')}"`,
+          snap.parent,
+          snap.cash,
+          snap.suica,
+          snap.total
+        ];
+      });
+
+      const bom = '\uFEFF';
+      const csvLines = [
+        ...summarySection.map(r => r.join(',')),
+        headers.join(','),
+        ...rows.map(r => r.join(','))
+      ];
+      const csvContent = bom + csvLines.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `okozukaicho_${getTodayString()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      state.txSinceBackup = 0;
+      state.lastBackupAt = Date.now();
+      saveState();
+      updateSettingsFields();
+      showToast('残高サマリー付きCSVを書き出しました');
+    }
+
+    function exportJSON(silent = false) {
+      recalculateBalances();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `okozukaicho_backup_${getTodayString()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      state.txSinceBackup = 0;
+      state.lastBackupAt = Date.now();
+      saveState();
+      updateSettingsFields();
+      if (!silent) {
+        showToast('JSON完全バックアップを保存しました');
+      }
+    }
+
+    // 厳密なJSONインポートバリデータ
+    function validateImportedJson(parsed) {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { valid: false, error: 'JSONのルート構造がオブジェクトではありません' };
+      }
+
+      const numFields = ['parentBox', 'cash', 'suica'];
+      for (const f of numFields) {
+        if (typeof parsed[f] !== 'number' || !Number.isFinite(parsed[f]) || Math.abs(parsed[f]) > 100000000) {
+          return { valid: false, error: `口座残高（${f}）の数値が不正です` };
+        }
+      }
+
+      if (parsed.budget !== undefined) {
+        if (typeof parsed.budget !== 'number' || !Number.isFinite(parsed.budget) || parsed.budget < 100 || parsed.budget > 100000000) {
+          return { valid: false, error: '予算上限の値が不正です' };
+        }
+      }
+
+      if (parsed.initialBalances !== undefined) {
+        if (!parsed.initialBalances || typeof parsed.initialBalances !== 'object') {
+          return { valid: false, error: '初期残高（initialBalances）の構造が不正です' };
+        }
+        for (const acc of VALID_ACCOUNTS) {
+          const val = parsed.initialBalances[acc];
+          if (typeof val !== 'number' || !Number.isFinite(val) || Math.abs(val) > 100000000) {
+            return { valid: false, error: `初期残高（${acc}）の数値が不正です` };
+          }
+        }
+      }
+
+      if (!Array.isArray(parsed.transactions)) {
+        return { valid: false, error: '取引履歴（transactions）が配列ではありません' };
+      }
+
+      for (let i = 0; i < parsed.transactions.length; i++) {
+        const tx = parsed.transactions[i];
+        if (!tx || typeof tx !== 'object') {
+          return { valid: false, error: `${i + 1}件目の取引データが不正です` };
+        }
+        if (typeof tx.id !== 'string' || !tx.id) {
+          return { valid: false, error: `${i + 1}件目の取引IDが不正です` };
+        }
+        if (!VALID_TX_TYPES.includes(tx.type)) {
+          return { valid: false, error: `${i + 1}件目の取引種別（${tx.type}）が不正です` };
+        }
+        if (typeof tx.timestamp !== 'number' || !Number.isFinite(tx.timestamp) || tx.timestamp <= 0) {
+          return { valid: false, error: `${i + 1}件目の日時データが不正です` };
+        }
+        if (tx.type === 'adjust') {
+          if (typeof tx.delta !== 'number' || !Number.isFinite(tx.delta) || !VALID_ACCOUNTS.includes(tx.account)) {
+            return { valid: false, error: `${i + 1}件目の残高調整データが不正です` };
+          }
+        } else {
+          if (typeof tx.amount !== 'number' || !Number.isFinite(tx.amount) || tx.amount <= 0 || tx.amount > 100000000) {
+            return { valid: false, error: `${i + 1}件目の金額が不正です` };
+          }
+          if (tx.type === 'transfer') {
+            if (tx.route === 'custom') {
+              if (!VALID_ACCOUNTS.includes(tx.fromAccount) || !VALID_ACCOUNTS.includes(tx.toAccount)) {
+                return { valid: false, error: `${i + 1}件目のカスタム移動口座が不正です` };
+              }
+            }
+          } else if (!VALID_ACCOUNTS.includes(tx.account)) {
+            return { valid: false, error: `${i + 1}件目の口座名（${tx.account}）が不正です` };
+          }
+        }
+      }
+
+      if (parsed.recurringRules !== undefined) {
+        if (!Array.isArray(parsed.recurringRules)) {
+          return { valid: false, error: '定期ルール（recurringRules）が配列ではありません' };
+        }
+        for (const r of parsed.recurringRules) {
+          if (!r || typeof r.name !== 'string' || typeof r.amount !== 'number' || r.amount <= 0 || !VALID_ACCOUNTS.includes(r.account)) {
+            return { valid: false, error: '定期ルールの項目に不正な値が含まれています' };
+          }
+        }
+      }
+
+      if (parsed.presets !== undefined) {
+        if (!Array.isArray(parsed.presets)) {
+          return { valid: false, error: 'プリセット（presets）が配列ではありません' };
+        }
+        for (const p of parsed.presets) {
+          if (!p || typeof p.name !== 'string' || typeof p.amount !== 'number' || p.amount <= 0) {
+            return { valid: false, error: 'ワンタップボタンの設定に不正な値が含まれています' };
+          }
+        }
+      }
+
+      return { valid: true };
+    }
+
+    function openImportConfirmModal(validatedData) {
+      pendingImportData = validatedData;
+      const box = document.getElementById('importPreviewBox');
+      box.innerHTML = '';
+
+      const totalBal = (validatedData.parentBox || 0) + (validatedData.cash || 0) + (validatedData.suica || 0);
+      const lines = [
+        `資産総額: ¥${formatYen(totalBal)}`,
+        `内訳: 親預け ¥${formatYen(validatedData.parentBox)} / 現金 ¥${formatYen(validatedData.cash)} / Suica ¥${formatYen(validatedData.suica)}`,
+        `取引履歴: ${validatedData.transactions.length}件`,
+        `定期ルール: ${(validatedData.recurringRules || []).length}件`
+      ];
+
+      lines.forEach(text => {
+        const p = document.createElement('p');
+        p.className = 'font-extrabold text-slate-700 dark:text-slate-200';
+        p.textContent = text;
+        box.appendChild(p);
+      });
+
+      document.getElementById('importConfirmModal').classList.remove('hidden');
+    }
+
+    function applyImportedData(data) {
+      state = {
+        ...state,
+        ...data,
+        skippedRecurring: Array.isArray(data.skippedRecurring) ? data.skippedRecurring : [],
+        presets: (Array.isArray(data.presets) && data.presets.length > 0)
+          ? data.presets.map(p => ({ ...p, iconKey: ICONS[p.iconKey] ? p.iconKey : 'bottle' }))
+          : getDefaultPresets()
+      };
+      migrateLegacyBalancesIfNeeded();
+      saveState();
+      applyTheme();
+      updateAllUI();
+      showToast('バックアップからデータを復元しました');
+    }
+
+    // =========================================================
+    // トースト通知
+    // =========================================================
+    function showToast(message, variant = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold text-white text-center animate-view ${
+        variant === 'error' ? 'bg-rose-600' : 'bg-slate-900 dark:bg-indigo-600'
+      }`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================
+    // 全イベントリスナー登録
+    // =========================================================
+    function bindEvents() {
+      // コンパクトダッシュボードのアコーディオン開閉
+      const toggleHeader = document.getElementById('dashboardToggleHeader');
+      const accordionBody = document.getElementById('dashboardAccordionBody');
+      const chevron = document.getElementById('dashboardChevron');
+      if (toggleHeader && accordionBody && chevron) {
+        const toggleDashboard = () => {
+          const isOpen = accordionBody.classList.toggle('is-open');
+          toggleHeader.setAttribute('aria-expanded', String(isOpen));
+          chevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        };
+        toggleHeader.addEventListener('click', toggleDashboard);
+        toggleHeader.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleDashboard();
+          }
+        });
+      }
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('jumpToAnalyticsBtn').addEventListener('click', () => switchTab('analytics'));
+      document.getElementById('jumpToSkippedBtn').addEventListener('click', () => {
+        switchTab('settings');
+        setTimeout(() => {
+          const sec = document.getElementById('skippedRecurringSection');
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+      });
+
+      document.querySelectorAll('.record-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          recordMode = btn.dataset.recordMode;
+          updateRecordModeUI();
+        });
+      });
+
+      document.querySelectorAll('.record-account-btn').forEach(btn => {
+        btn.addEventListener('click', () => setRecordAccount(btn.dataset.accountChoice));
+      });
+
+      document.querySelectorAll('.record-quick-add').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('recordAmountInput');
+          inp.value = Math.max(0, Number(inp.value || 0)) + Number(btn.dataset.addRecord);
+        });
+      });
+      document.getElementById('clearRecordAmountBtn').addEventListener('click', () => {
+        document.getElementById('recordAmountInput').value = '';
+      });
+
+      // 記録フォーム送信
+      document.getElementById('recordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = Math.floor(Number(document.getElementById('recordAmountInput').value));
+        if (!amount || amount <= 0) {
+          showToast('金額を入力してください', 'error');
+          return;
+        }
+        const dateVal = document.getElementById('recordDateInput').value;
+        const memo = document.getElementById('recordMemoInput').value.trim();
+
+        if (recordMode === 'expense' && getAccountBalance(recordAccount) < amount) {
+          const accLabel = recordAccount === 'cash' ? '手元現金' : recordAccount === 'suica' ? 'Suica' : '親預け';
+          showToast(`${accLabel}の残高が不足しています`, 'error');
+          return;
+        }
+
+        state.transactions.unshift({
+          id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          type: recordMode,
+          account: recordAccount,
+          amount,
+          category: selectedCategory,
+          memo: memo || selectedCategory,
+          timestamp: dateStringToTimestamp(dateVal)
+        });
+
+        recalculateBalances();
+        document.getElementById('recordAmountInput').value = '';
+        document.getElementById('recordMemoInput').value = '';
+        saveState();
+        updateAllUI();
+        showToast(recordMode === 'expense' ? `¥${formatYen(amount)} の支出を記録しました` : `¥${formatYen(amount)} の収入を記録しました`);
+        trackRecordForBackup();
+      });
+
+      // ワンタップ確認モーダル
+      document.getElementById('closeQcModalBtn').addEventListener('click', () => {
+        document.getElementById('quickConfirmModal').classList.add('hidden');
+      });
+      document.querySelectorAll('.qc-delta-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('qcAmountInput');
+          inp.value = Math.max(1, Number(inp.value || 0) + Number(btn.dataset.delta));
+        });
+      });
+      document.querySelectorAll('.qc-method-btn').forEach(btn => {
+        btn.addEventListener('click', () => setQcMethod(btn.dataset.qcMethod));
+      });
+      document.getElementById('confirmQcSaveBtn').addEventListener('click', () => {
+        if (!activeQuickPreset) return;
+        const amount = Math.floor(Number(document.getElementById('qcAmountInputInput')?.value ?? document.getElementById('qcAmountInput').value));
+        if (!amount || amount <= 0) { showToast('正しい金額を入力してください', 'error'); return; }
+
+        if (getAccountBalance(qcMethod) < amount) {
+          showToast(`${qcMethod === 'cash' ? '手元現金' : 'Suica'}の残高が不足しています`, 'error');
+          return;
+        }
+
+        const memo = document.getElementById('qcMemoInput').value.trim() || activeQuickPreset.name;
+        state.transactions.unshift({
+          id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          type: 'expense',
+          account: qcMethod,
+          amount,
+          category: activeQuickPreset.category,
+          iconKey: activeQuickPreset.iconKey,
+          memo,
+          timestamp: Date.now()
+        });
+
+        recalculateBalances();
+        document.getElementById('quickConfirmModal').classList.add('hidden');
+        saveState();
+        updateAllUI();
+        showToast(`${memo} (¥${formatYen(amount)}) を記録しました`);
+        trackRecordForBackup();
+      });
+
+      // ワンタップボタン編集・追加モーダル
+      document.getElementById('openManagePresetsBtn').addEventListener('click', openManagePresetsModal);
+      document.getElementById('closeManagePresetsBtn').addEventListener('click', () => {
+        document.getElementById('managePresetsModal').classList.add('hidden');
+      });
+      document.getElementById('cancelPresetEditBtn').addEventListener('click', () => {
+        document.getElementById('editingPresetId').value = '';
+        document.getElementById('presetFormTitle').textContent = '新しいボタンを追加';
+        document.getElementById('cancelPresetEditBtn').classList.add('hidden');
+        document.getElementById('presetEditorForm').reset();
+        selectedPresetIconKey = 'bottle';
+        renderPresetIconPicker();
+      });
+      document.getElementById('presetEditorForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editingPresetId').value;
+        const name = document.getElementById('presetNameInput').value.trim();
+        const amount = Math.floor(Number(document.getElementById('presetAmountInput').value));
+        const method = document.getElementById('presetMethodSelect').value;
+        const category = document.getElementById('presetCategorySelect').value;
+
+        if (!name || !amount || amount <= 0) return;
+
+        if (editId) {
+          const target = state.presets.find(p => p.id === editId);
+          if (target) Object.assign(target, { iconKey: selectedPresetIconKey, name, amount, method, category });
+          document.getElementById('editingPresetId').value = '';
+          document.getElementById('presetFormTitle').textContent = '新しいボタンを追加';
+          document.getElementById('cancelPresetEditBtn').classList.add('hidden');
+        } else {
+          state.presets.push({
+            id: 'p-' + Date.now(),
+            iconKey: selectedPresetIconKey,
+            name,
+            amount,
+            method,
+            category
+          });
+        }
+
+        document.getElementById('presetEditorForm').reset();
+        selectedPresetIconKey = 'bottle';
+        renderPresetIconPicker();
+        saveState();
+        renderPresetGrid();
+        renderManagePresetsList();
+        showToast('ワンタップボタンを保存しました');
+      });
+
+      // 資金移動ルート選択
+      document.querySelectorAll('.route-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          transferRoute = btn.dataset.route;
+          const labels = {
+            parentToCash: '親預けから引き出す',
+            cashToSuica: 'Suicaへチャージする',
+            cashToParent: '親預けへ貯金する',
+            custom: '資金移動を実行する'
+          };
+          document.getElementById('transferSubmitText').textContent = labels[transferRoute];
+          document.getElementById('customTransferAccountsBox').classList.toggle('hidden', transferRoute !== 'custom');
+
+          document.querySelectorAll('.route-btn').forEach(b => {
+            const active = b.dataset.route === transferRoute;
+            const check = b.querySelector('.route-check');
+            if (active) {
+              b.classList.add('border-violet-500', 'bg-violet-50/80', 'dark:bg-violet-950/60');
+              b.classList.remove('border-slate-200', 'dark:border-slate-700');
+              check.className = 'route-check w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center shrink-0';
+            } else {
+              b.classList.remove('border-violet-500', 'bg-violet-50/80', 'dark:bg-violet-950/60');
+              b.classList.add('border-slate-200', 'dark:border-slate-700');
+              check.className = 'route-check w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center text-transparent shrink-0';
+            }
+          });
+        });
+      });
+
+      document.querySelectorAll('.transfer-quick-add').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('transferAmountInput');
+          inp.value = Math.max(0, Number(inp.value || 0)) + Number(btn.dataset.addTransfer);
+        });
+      });
+      document.getElementById('clearTransferAmountBtn').addEventListener('click', () => {
+        document.getElementById('transferAmountInput').value = '';
+      });
+
+      document.getElementById('transferForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = Math.floor(Number(document.getElementById('transferAmountInput').value));
+        if (!amount || amount <= 0) { showToast('移動金額を入力してください', 'error'); return; }
+
+        let fromAcc = 'parent';
+        let toAcc = 'cash';
+
+        if (transferRoute === 'parentToCash') {
+          fromAcc = 'parent'; toAcc = 'cash';
+        } else if (transferRoute === 'cashToSuica') {
+          fromAcc = 'cash'; toAcc = 'suica';
+        } else if (transferRoute === 'cashToParent') {
+          fromAcc = 'cash'; toAcc = 'parent';
+        } else if (transferRoute === 'custom') {
+          fromAcc = document.getElementById('customFromAccount').value;
+          toAcc = document.getElementById('customToAccount').value;
+          if (fromAcc === toAcc) { showToast('移動元と移動先には別の口座を選んでください', 'error'); return; }
+        }
+
+        if (getAccountBalance(fromAcc) < amount) {
+          showToast('移動元の残高が不足しています', 'error');
+          return;
+        }
+
+        const dateVal = document.getElementById('transferDateInput').value;
+        const memo = document.getElementById('transferMemoInput').value.trim();
+        state.transactions.unshift({
+          id: 'tr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          type: 'transfer',
+          route: transferRoute,
+          fromAccount: fromAcc,
+          toAccount: toAcc,
+          amount,
+          memo,
+          timestamp: dateStringToTimestamp(dateVal)
+        });
+
+        recalculateBalances();
+        document.getElementById('transferAmountInput').value = '';
+        document.getElementById('transferMemoInput').value = '';
+        saveState();
+        updateAllUI();
+        showToast(`¥${formatYen(amount)} の資金移動を完了しました`);
+      });
+
+      // カレンダー月移動 & 分析再描画
+      document.getElementById('calPrevMonthBtn').addEventListener('click', () => {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        renderUsedCalendar();
+        renderAnalyticsSummary();
+        renderCategoryBreakdown();
+      });
+      document.getElementById('calNextMonthBtn').addEventListener('click', () => {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        renderUsedCalendar();
+        renderAnalyticsSummary();
+        renderCategoryBreakdown();
+      });
+      document.getElementById('clearDateFilterBtn').addEventListener('click', () => {
+        selectedDateFilter = null;
+        renderUsedCalendar();
+        renderFullHistory();
+      });
+      document.getElementById('historySearchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderFullHistory();
+      });
+      document.querySelectorAll('.type-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          typeFilter = btn.dataset.typeFilter;
+          document.querySelectorAll('.type-filter-btn').forEach(b => {
+            b.className = b.dataset.typeFilter === typeFilter
+              ? 'type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 dark:bg-indigo-600 text-white shadow-sm'
+              : 'type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold ios-card text-slate-600 dark:text-slate-300';
+          });
+          renderFullHistory();
+        });
+      });
+      document.querySelectorAll('.acc-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          accFilter = btn.dataset.accFilter;
+          document.querySelectorAll('.acc-filter-btn').forEach(b => {
+            b.className = b.dataset.accFilter === accFilter
+              ? 'acc-filter-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
+              : 'acc-filter-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ios-card text-slate-500';
+          });
+          renderFullHistory();
+        });
+      });
+      document.querySelectorAll('.acc-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          accFilter = btn.dataset.accFilter;
+          document.querySelectorAll('.acc-filter-btn').forEach(b => {
+            b.className = b.dataset.accFilter === accFilter
+              ? 'acc-filter-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300'
+              : 'acc-filter-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700';
+          });
+          renderFullHistory();
+        });
+      });
+
+      // 取引削除確認モーダル
+      document.getElementById('cancelDeleteTxBtn').addEventListener('click', () => {
+        pendingDeleteTxId = null;
+        document.getElementById('deleteConfirmModal').classList.add('hidden');
+      });
+      document.getElementById('confirmDeleteTxBtn').addEventListener('click', () => {
+        if (pendingDeleteTxId) {
+          executeDeleteTransaction(pendingDeleteTxId);
+          pendingDeleteTxId = null;
+        }
+        document.getElementById('deleteConfirmModal').classList.add('hidden');
+      });
+
+      // 設定タブ：テーマ3択
+      document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.themeChoice;
+          saveState();
+          applyTheme();
+        });
+      });
+      systemDarkMedia.addEventListener('change', () => {
+        if (state.theme === 'system') applyTheme();
+      });
+
+      // 定期お小遣い・サブスクの周期切替
+      document.getElementById('recFrequencySelect').addEventListener('change', (e) => {
+        const val = e.target.value;
+        document.getElementById('recMonthlyDayWrap').classList.toggle('hidden', val !== 'monthly');
+        document.getElementById('recMonthlyNthWrap').classList.toggle('hidden', val !== 'monthlyNth');
+        document.getElementById('recWeeklyDayWrap').classList.toggle('hidden', val !== 'weekly');
+      });
+
+      // 定期お小遣い・サブスク追加フォーム
+      document.getElementById('recurringRuleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const frequency = document.getElementById('recFrequencySelect').value;
+        const type = document.getElementById('recTypeSelect').value;
+        const account = document.getElementById('recAccountSelect').value;
+        const day = Math.min(31, Math.max(1, Math.floor(Number(document.getElementById('recDayInput').value || 1))));
+        const nth = Number(document.getElementById('recNthSelect').value || 1);
+        const nthWeekday = Number(document.getElementById('recNthWeekdaySelect').value || 5);
+        const weekday = Number(document.getElementById('recWeekdaySelect').value || 1);
+        const name = document.getElementById('recNameInput').value.trim();
+        const amount = Math.floor(Number(document.getElementById('recAmountInput').value));
+
+        if (!name || !amount || amount <= 0) {
+          showToast('項目名と金額を入力してください', 'error');
+          return;
+        }
+
+        state.recurringRules.push({
+          id: 'rule-' + Date.now(),
+          frequency,
+          type,
+          account,
+          day,
+          nth,
+          nthWeekday,
+          weekday,
+          name,
+          amount,
+          lastAppliedMonth: '',
+          lastAppliedWeek: ''
+        });
+
+        document.getElementById('recNameInput').value = '';
+        document.getElementById('recAmountInput').value = '';
+
+        const res = processRecurringRules();
+        saveState();
+        updateAllUI();
+        if (res.skippedCount > 0) {
+          showToast('ルールを登録しましたが、残高不足のため今期分はスキップされました', 'error');
+        } else if (res.appliedCount > 0) {
+          showToast('定期ルールを追加し、対象分を即反映しました');
+        } else {
+          showToast('定期ルールを登録しました');
+        }
+      });
+
+      // 棚卸しモーダル
+      document.getElementById('openReconcileFromDashBtn').addEventListener('click', openReconcileModal);
+      document.getElementById('openReconcileFromSettingsBtn').addEventListener('click', openReconcileModal);
+      document.getElementById('closeReconcileModalBtn').addEventListener('click', () => {
+        document.getElementById('reconcileModal').classList.add('hidden');
+      });
+      document.querySelectorAll('.reconcile-acc-btn').forEach(btn => {
+        btn.addEventListener('click', () => setReconcileAccount(btn.dataset.recAcc));
+      });
+      document.getElementById('reconcileActualInput').addEventListener('input', updateReconcileDiff);
+      document.getElementById('confirmReconcileBtn').addEventListener('click', () => {
+        const currentBal = getAccountBalance(reconcileAccount);
+        const actualVal = Math.max(0, Math.floor(Number(document.getElementById('reconcileActualInput').value || 0)));
+        const diff = actualVal - currentBal;
+
+        if (diff === 0) {
+          document.getElementById('reconcileModal').classList.add('hidden');
+          showToast('残高はすでに一致しています');
+          return;
+        }
+
+        state.transactions.unshift({
+          id: 'adj-' + Date.now(),
+          type: 'adjust',
+          account: reconcileAccount,
+          amount: Math.abs(diff),
+          delta: diff,
+          category: 'その他',
+          memo: '残高調整（棚卸し）',
+          isReconcile: true,
+          timestamp: Date.now()
+        });
+
+        recalculateBalances();
+        document.getElementById('reconcileModal').classList.add('hidden');
+        saveState();
+        updateAllUI();
+        showToast('棚卸し調整を反映しました');
+      });
+
+      // 予算・残高調整フォーム（直接残高を上書きせず adjust 取引として記録し整合性を維持）
+      document.getElementById('settingsBalanceForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.budget = Math.max(100, Math.floor(Number(document.getElementById('editBudgetInput').value || 30000)));
+        const targetParent = Math.max(0, Math.floor(Number(document.getElementById('editParentInput').value || 0)));
+        const targetCash = Math.max(0, Math.floor(Number(document.getElementById('editCashInput').value || 0)));
+        const targetSuica = Math.max(0, Math.floor(Number(document.getElementById('editSuicaInput').value || 0)));
+
+        const adjustments = [
+          { acc: 'parent', diff: targetParent - state.parentBox },
+          { acc: 'cash', diff: targetCash - state.cash },
+          { acc: 'suica', diff: targetSuica - state.suica }
+        ];
+
+        adjustments.forEach(item => {
+          if (item.diff !== 0) {
+            state.transactions.unshift({
+              id: 'adj-' + Date.now() + '-' + item.acc,
+              type: 'adjust',
+              account: item.acc,
+              amount: Math.abs(item.diff),
+              delta: item.diff,
+              category: 'その他',
+              memo: '残高調整（設定画面）',
+              isReconcile: true,
+              timestamp: Date.now()
+            });
+          }
+        });
+
+        recalculateBalances();
+        saveState();
+        updateAllUI();
+        showToast('予算と残高を保存しました');
+      });
+
+      // CSV / JSON バックアップ & インポート検証
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('exportJsonBtn').addEventListener('click', () => exportJSON(false));
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const result = validateImportedJson(parsed);
+            if (!result.valid) {
+              showToast(`復元を中止しました: ${result.error}`, 'error');
+              return;
+            }
+            openImportConfirmModal(parsed);
+          } catch (err) {
+            showToast('JSONファイルの解析に失敗しました。ファイル形式を確認してください。', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('backupAndRestoreBtn').addEventListener('click', () => {
+        if (!pendingImportData) return;
+        exportJSON(true);
+        applyImportedData(pendingImportData);
+        pendingImportData = null;
+        document.getElementById('importConfirmModal').classList.add('hidden');
+      });
+      document.getElementById('restoreDirectlyBtn').addEventListener('click', () => {
+        if (!pendingImportData) return;
+        applyImportedData(pendingImportData);
+        pendingImportData = null;
+        document.getElementById('importConfirmModal').classList.add('hidden');
+      });
+      document.getElementById('cancelImportBtn').addEventListener('click', () => {
+        pendingImportData = null;
+        document.getElementById('importConfirmModal').classList.add('hidden');
+      });
+
+      // 全データリセット
+      document.getElementById('resetAllBtn').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        if (!resetConfirmPending) {
+          resetConfirmPending = true;
+          btn.textContent = '本当に実行？';
+          setTimeout(() => {
+            resetConfirmPending = false;
+            btn.textContent = 'リセット';
+          }, 3000);
+        } else {
+          resetConfirmPending = false;
+          btn.textContent = 'リセット';
+          state.initialBalances = { parent: 0, cash: 0, suica: 0 };
+          state.transactions = [];
+          state.recurringRules = [];
+          state.skippedRecurring = [];
+          state.txSinceBackup = 0;
+          recalculateBalances();
+          saveState();
+          updateAllUI();
+          showToast('全データをリセットしました');
+        }
+      });
+
+      // バックアップ促進モーダル内の操作
+      document.getElementById('modalQuickCsvBtn').addEventListener('click', () => {
+        document.getElementById('backupReminderModal').classList.add('hidden');
+        exportCSV();
+      });
+      document.getElementById('modalQuickJsonBtn').addEventListener('click', () => {
+        document.getElementById('backupReminderModal').classList.add('hidden');
+        exportJSON(false);
+      });
+      document.getElementById('goToBackupScreenBtn').addEventListener('click', () => {
+        document.getElementById('backupReminderModal').classList.add('hidden');
+        switchTab('settings');
+        setTimeout(() => {
+          const sec = document.getElementById('backupSection');
+          if (sec) {
+            sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            sec.classList.remove('highlight-pulse');
+            void sec.offsetWidth;
+            sec.classList.add('highlight-pulse');
+          }
+        }, 120);
+      });
+      document.getElementById('dismissBackupReminderBtn').addEventListener('click', () => {
+        document.getElementById('backupReminderModal').classList.add('hidden');
+        state.txSinceBackup = 0;
+        saveState();
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
