@@ -7,7 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-  <title>俺のお小遣い帳 Pro — Mm wallet Edition</title>
+  <title>etude wallet</title>
+  <!-- ファビコン（ブラックメタル・カード＋ICチップ＋eモノグラム） -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23232730'/%3E%3Cstop offset='50%25' stop-color='%230F1115'/%3E%3Cstop offset='100%25' stop-color='%23050608'/%3E%3C/linearGradient%3E%3ClinearGradient id='chip' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F3F4F6'/%3E%3Cstop offset='100%25' stop-color='%239CA3AF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='8' width='56' height='48' rx='14' fill='url(%23bg)' stroke='%234B5563' stroke-width='2'/%3E%3Crect x='12' y='16' width='12' height='9' rx='2.5' fill='url(%23chip)'/%3E%3Ccircle cx='49' cy='20.5' r='3' fill='%2310B981'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='900' font-size='26' fill='%23FFFFFF'%3Ee%3C/text%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -65,22 +67,20 @@
       scrollbar-width: none;
     }
 
-    /* ========================================================= */
-    /* Revolut風 ネオバンク・サーフェス＆カード設計               */
-    /* ========================================================= */
+    /* 各セクション・リスト項目のカード枠スタイル */
     .rev-card {
-      background: #FFFFFF;
+      background-color: #FFFFFF;
       border: 1px solid #E6E8EC;
-      box-shadow: 0 2px 12px -2px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04);
     }
     .dark .rev-card {
-      background: #16171B;
+      background-color: #141518;
       border: 1px solid #24262B;
-      box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.45);
     }
 
     /* ========================================================= */
-    /* Mm wallet カード質感・素材バリエーション                  */
+    /* etude カード質感・素材バリエーション                      */
     /* ========================================================= */
     .wallet-hero-card {
       box-shadow:
@@ -152,6 +152,38 @@
         repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 4px),
         linear-gradient(135deg, #091229 0%, #15264F 50%, #070D1F 100%);
     }
+    /* 9. プリズム・ホログラム（オーロラ虹彩＆シマーアニメーション） */
+    @keyframes holoShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .card-mat-hologram {
+      background:
+        radial-gradient(110% 110% at 15% 15%, rgba(255, 255, 255, 0.35) 0%, transparent 50%),
+        linear-gradient(125deg, #1E1B4B 0%, #3B0764 25%, #0F766E 50%, #1D4ED8 75%, #311042 100%);
+      background-size: 200% 200%;
+      animation: holoShift 9s ease infinite;
+    }
+    /* 10. ゴールド・ブリオン（24Kシャンパンゴールド） */
+    .card-mat-goldbullion {
+      background:
+        radial-gradient(120% 100% at 100% 0%, rgba(254, 243, 199, 0.38) 0%, transparent 55%),
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.035) 0px, rgba(255, 255, 255, 0.035) 1px, transparent 1px, transparent 4px),
+        linear-gradient(135deg, #291D05 0%, #6B4C12 48%, #211603 100%);
+    }
+    /* 11. スモークド・セラミック（高コントラスト・パール艶仕上げ） */
+    .card-mat-ceramic {
+      background:
+        radial-gradient(115% 100% at 0% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 48%, transparent 70%),
+        linear-gradient(135deg, #1E242E 0%, #3A4352 50%, #171C24 100%);
+    }
+    /* 12. ブラック・ミラー（漆黒ピアノラッカー＆斜め光沢） */
+    .card-mat-mirror {
+      background:
+        linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.14) 45%, rgba(255, 255, 255, 0.03) 52%, transparent 60%),
+        radial-gradient(90% 90% at 85% 15%, rgba(255, 255, 255, 0.16) 0%, transparent 55%),
+        linear-gradient(145deg, #020203 0%, #121318 55%, #000000 100%);
+    }
 
     /* ICチップ・バリエーション */
     .wallet-chip-silver {
@@ -218,15 +250,6 @@
     .settings-acc-chevron.is-open {
       transform: rotate(180deg);
     }
-    .pwa-header-safe {
-      padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
-    }
-    .pwa-nav-safe {
-      bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-    }
-    .pwa-modal-safe {
-      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-    }
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -265,6 +288,10 @@
       <!-- ========================================================= -->
       <section aria-label="統合残高ダッシュボード">
         <div id="dashboardCard" class="wallet-hero-card card-mat-brushed text-white rounded-[1.5rem] px-4 py-3.5 border border-white/20 relative overflow-hidden transition-all">
+          <!-- カスタムアップロード画像背景レイヤー -->
+          <div id="walletCustomBgLayer" class="hidden absolute inset-0 bg-cover bg-center pointer-events-none transition-opacity duration-300"></div>
+          <div id="walletCustomBgOverlay" class="hidden absolute inset-0 bg-black pointer-events-none transition-opacity duration-200" style="opacity: 0.45;"></div>
+
           <svg class="absolute -right-2 -bottom-3 w-36 h-28 text-white/[0.08] pointer-events-none" viewBox="0 0 160 120" fill="none">
             <path d="M22 98 C 44 25, 98 15, 86 68 C 76 112, 34 86, 68 54 C 98 26, 134 48, 122 88 C 114 114, 92 94, 146 66" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
           </svg>
@@ -273,40 +300,41 @@
           <!-- 常時表示のコンパクトヘッダー -->
           <div id="dashboardToggleHeader" role="button" tabindex="0" aria-expanded="false" class="relative cursor-pointer select-none space-y-2.5">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 min-w-0">
                 <div id="walletCardChip" class="wallet-chip-silver w-6 h-4 rounded-[4px] border border-white/40 relative overflow-hidden shrink-0">
                   <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-black/30"></div>
                   <div class="absolute inset-y-0 left-1/3 w-[1px] bg-black/30"></div>
                   <div class="absolute inset-y-0 right-1/3 w-[1px] bg-black/30"></div>
                 </div>
-                <span class="text-[11px] font-black tracking-tight text-white/95">Mm wallet</span>
-                <span id="walletEditionBadge" class="text-[9px] font-bold tracking-[0.14em] uppercase text-white/50">Brushed</span>
+                <span class="text-[11px] font-black tracking-tight text-white/95 shrink-0">etude</span>
+                <span id="walletEditionBadge" class="text-[9px] font-bold tracking-[0.14em] uppercase text-white/60 truncate">Brushed</span>
               </div>
-
-              <div class="flex items-center gap-1.5">
-                <svg id="walletContactlessIcon" class="w-3.5 h-3.5 text-white/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6"/><path d="M12.5 17.5A5.5 5.5 0 0 0 18 12c0-2.5-1-4-2-5.5"/><path d="M16.5 20.5A8.5 8.5 0 0 0 22 12c0-3.5-1.5-5.8-3-8"/></svg>
-                <span id="budgetRemainingCompact" class="text-[11px] font-extrabold text-emerald-400 tabular-nums bg-white/[0.06] px-2.5 py-0.5 rounded-full border border-white/10">
-                  予算残 ¥0
-                </span>
-                <span id="dashboardChevron" class="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-slate-200 transition-transform duration-200">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <svg id="walletContactlessIcon" class="w-3.5 h-3.5 text-white/65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8.5 14.5A5 5 0 0 1 8.5 9.5"/><path d="M12 17a8.5 8.5 0 0 1 0-10"/><path d="M15.5 19.5a12 12 0 0 1 0-15"/>
+                </svg>
+                <span class="w-6 h-6 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-white/80">
+                  <svg id="dashboardChevron" class="w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                 </span>
               </div>
             </div>
 
-            <div class="flex items-baseline justify-between gap-2 pt-0.5">
+            <div class="flex items-end justify-between gap-2 pt-0.5">
               <div class="flex items-baseline gap-2 min-w-0">
-                <span class="text-[10px] font-bold tracking-widest uppercase text-white/50 shrink-0">
+                <span class="text-[10px] font-bold tracking-widest uppercase text-white/60 shrink-0">
                   資産総額
                 </span>
                 <div class="flex items-baseline gap-1 truncate">
-                  <span class="text-sm font-bold text-white/60">¥</span>
-                  <span id="totalBalanceDisplay" class="text-[28px] leading-none font-black tracking-tight tabular-nums text-white">0</span>
+                  <span class="text-sm font-bold text-white/70">¥</span>
+                  <span id="totalBalanceDisplay" class="text-[28px] leading-none font-black tracking-tight tabular-nums text-white drop-shadow-sm">0</span>
                 </div>
               </div>
+              <span id="budgetRemainingCompact" class="text-[11px] font-extrabold text-emerald-400 tabular-nums bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10 shrink-0">
+                予算残 ¥30,000
+              </span>
             </div>
 
-            <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+            <div class="w-full h-1 bg-white/15 rounded-full overflow-hidden">
               <div id="budgetProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
@@ -757,7 +785,7 @@
           </div>
         </section>
 
-        <!-- 1. アコーディオン: Mm wallet カード装飾（初期閉） -->
+        <!-- 1. アコーディオン: etude card（初期閉） -->
         <section id="cardDesignSection" class="rev-card rounded-[1.5rem] p-4 transition-all">
           <button type="button" data-acc-target="accCardDesignBody" aria-expanded="false" class="settings-acc-toggle w-full flex items-center justify-between text-left select-none">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -765,8 +793,8 @@
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
               </span>
               <div class="min-w-0">
-                <h2 class="text-xs font-black text-[#191C1F] dark:text-white truncate">Mm wallet カード装飾</h2>
-                <p id="cardDesignSummaryText" class="text-[10px] font-bold text-slate-400 truncate">ブラッシュド黒・シルバーチップ（全8種）</p>
+                <h2 class="text-xs font-black text-[#191C1F] dark:text-white truncate">etude card</h2>
+                <p id="cardDesignSummaryText" class="text-[10px] font-bold text-slate-400 truncate">ブラッシュド黒・シルバーチップ（全12種＋写真）</p>
               </div>
             </div>
             <span class="settings-acc-chevron w-7 h-7 rounded-full bg-[#F0F2F5] dark:bg-[#1E2025] flex items-center justify-center text-slate-500 shrink-0">
@@ -776,8 +804,34 @@
 
           <div id="accCardDesignBody" class="accordion-content">
             <div class="accordion-inner space-y-3.5 pt-3 border-t border-[#E6E8EC] dark:border-[#24262B]">
+              <!-- 自分の写真をアップロードしてカード背景にする -->
+              <div class="bg-[#F5F6F8] dark:bg-[#0D0E11] p-3 rounded-2xl border border-[#E6E8EC] dark:border-[#24262B] space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-[11px] font-black text-[#191C1F] dark:text-white">オリジナル画像カード（写真アップロード）</p>
+                    <p class="text-[9px] font-bold text-slate-400">推し・ペット・お気に入りの写真をカード背景に</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <label class="tap-scale cursor-pointer px-3 py-1.5 rounded-full bg-[#0075EB] hover:bg-blue-600 text-white text-[10px] font-extrabold shadow-sm">
+                      画像を選ぶ
+                      <input id="cardCustomImageInput" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <button id="clearCustomCardImageBtn" type="button" class="hidden tap-scale px-2.5 py-1.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-extrabold">
+                      解除
+                    </button>
+                  </div>
+                </div>
+                <div id="customImageDimmerWrap" class="hidden pt-2 border-t border-[#E6E8EC] dark:border-[#24262B] space-y-1">
+                  <div class="flex items-center justify-between text-[10px] font-bold">
+                    <span class="text-slate-500 dark:text-slate-400">文字を見やすくする暗さフィルター</span>
+                    <span id="customImageDimmerValue" class="font-black text-[#0075EB] dark:text-blue-400 tabular-nums">45%</span>
+                  </div>
+                  <input id="customImageDimmerSlider" type="range" min="10" max="80" step="5" value="45" class="w-full accent-[#0075EB] cursor-pointer" />
+                </div>
+              </div>
+
               <div class="space-y-1.5">
-                <label class="block text-[10px] font-bold text-slate-400">カード表面の素材・質感</label>
+                <label class="block text-[10px] font-bold text-slate-400">クレジットカード仕上げ・素材（全12種）</label>
                 <div class="grid grid-cols-2 gap-2">
                   <button type="button" data-card-mat="brushed" class="card-mat-btn tap-scale p-2.5 rounded-2xl border-2 border-[#0075EB] bg-[#0075EB]/5 flex items-center gap-2.5 text-left">
                     <span class="w-6 h-6 rounded-full card-mat-brushed border border-white/25 shrink-0"></span>
@@ -835,6 +889,34 @@
                       <p class="text-[9px] font-bold text-slate-400 truncate">濃紺サファイア</p>
                     </div>
                   </button>
+                  <button type="button" data-card-mat="hologram" class="card-mat-btn tap-scale p-2.5 rounded-2xl border-2 border-[#E6E8EC] dark:border-[#24262B] flex items-center gap-2.5 text-left">
+                    <span class="w-6 h-6 rounded-full card-mat-hologram border border-white/25 shrink-0"></span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-black text-[#191C1F] dark:text-white truncate">プリズムホロ</p>
+                      <p class="text-[9px] font-bold text-slate-400 truncate">虹彩シマー仕上げ</p>
+                    </div>
+                  </button>
+                  <button type="button" data-card-mat="goldbullion" class="card-mat-btn tap-scale p-2.5 rounded-2xl border-2 border-[#E6E8EC] dark:border-[#24262B] flex items-center gap-2.5 text-left">
+                    <span class="w-6 h-6 rounded-full card-mat-goldbullion border border-white/25 shrink-0"></span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-black text-[#191C1F] dark:text-white truncate">24Kゴールド</p>
+                      <p class="text-[9px] font-bold text-slate-400 truncate">シャンパン金箔</p>
+                    </div>
+                  </button>
+                  <button type="button" data-card-mat="ceramic" class="card-mat-btn tap-scale p-2.5 rounded-2xl border-2 border-[#E6E8EC] dark:border-[#24262B] flex items-center gap-2.5 text-left">
+                    <span class="w-6 h-6 rounded-full card-mat-ceramic border border-white/25 shrink-0"></span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-black text-[#191C1F] dark:text-white truncate">セラミック</p>
+                      <p class="text-[9px] font-bold text-slate-400 truncate">シルバーパール</p>
+                    </div>
+                  </button>
+                  <button type="button" data-card-mat="mirror" class="card-mat-btn tap-scale p-2.5 rounded-2xl border-2 border-[#E6E8EC] dark:border-[#24262B] flex items-center gap-2.5 text-left">
+                    <span class="w-6 h-6 rounded-full card-mat-mirror border border-white/25 shrink-0"></span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-black text-[#191C1F] dark:text-white truncate">ブラックミラー</p>
+                      <p class="text-[9px] font-bold text-slate-400 truncate">漆黒ピアノ鏡面</p>
+                    </div>
+                  </button>
                 </div>
               </div>
 
@@ -870,236 +952,175 @@
           </div>
         </section>
 
-        <!-- 2. アコーディオン: 口座・ICカードの名称カスタマイズ（初期閉） -->
-        <section class="rev-card rounded-[1.5rem] p-4">
-          <button type="button" data-acc-target="accAccountLabelsBody" aria-expanded="false" class="settings-acc-toggle w-full flex items-center justify-between text-left select-none">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/></svg>
-              </span>
-              <div class="min-w-0">
-                <h2 class="text-xs font-black text-[#191C1F] dark:text-white truncate">口座・ICカードの名称カスタマイズ</h2>
-                <p id="accountLabelsSummaryText" class="text-[10px] font-bold text-slate-400 truncate">IC: Suica ・ 預け先: 親預け</p>
-              </div>
+        <!-- 2. 口座・ICカードの名称カスタマイズ（通常表示） -->
+        <section class="rev-card rounded-[1.5rem] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-black text-[#191C1F] dark:text-white">口座・ICカードの名称カスタマイズ</h2>
+            <span id="accountLabelsSummaryText" class="text-[10px] font-bold text-slate-400">IC: Suica ・ 預け先: 親預け</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="icCardTypeSelect" class="block text-[10px] font-bold text-slate-400 mb-1">交通系ICカード</label>
+              <select id="icCardTypeSelect" class="w-full px-3 py-2 text-xs font-extrabold bg-[#F5F6F8] dark:bg-[#0D0E11] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
+                <option value="Suica">Suica（JR東日本）</option>
+                <option value="PASMO">PASMO（関東私鉄・バス）</option>
+                <option value="ICOCA">ICOCA（JR西日本）</option>
+                <option value="Kitaca">Kitaca（JR北海道）</option>
+                <option value="TOICA">TOICA（JR東海）</option>
+                <option value="manaca">manaca（名古屋交通）</option>
+                <option value="PiTaPa">PiTaPa（関西私鉄）</option>
+                <option value="SUGOCA">SUGOCA（JR九州）</option>
+                <option value="nimoca">nimoca（西鉄ほか）</option>
+                <option value="はやかけん">はやかけん（福岡市地下鉄）</option>
+              </select>
             </div>
-            <span class="settings-acc-chevron w-7 h-7 rounded-full bg-[#F0F2F5] dark:bg-[#1E2025] flex items-center justify-center text-slate-500 shrink-0">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </span>
-          </button>
-
-          <div id="accAccountLabelsBody" class="accordion-content">
-            <div class="accordion-inner pt-3 border-t border-[#E6E8EC] dark:border-[#24262B]">
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label for="icCardTypeSelect" class="block text-[10px] font-bold text-slate-400 mb-1">交通系ICカード</label>
-                  <select id="icCardTypeSelect" class="w-full px-3 py-2 text-xs font-extrabold bg-[#F5F6F8] dark:bg-[#0D0E11] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
-                    <option value="Suica">Suica（JR東日本）</option>
-                    <option value="PASMO">PASMO（関東私鉄・バス）</option>
-                    <option value="ICOCA">ICOCA（JR西日本）</option>
-                    <option value="Kitaca">Kitaca（JR北海道）</option>
-                    <option value="TOICA">TOICA（JR東海）</option>
-                    <option value="manaca">manaca（名古屋交通）</option>
-                    <option value="PiTaPa">PiTaPa（関西私鉄）</option>
-                    <option value="SUGOCA">SUGOCA（JR九州）</option>
-                    <option value="nimoca">nimoca（西鉄ほか）</option>
-                    <option value="はやかけん">はやかけん（福岡市地下鉄）</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="parentAccountTypeSelect" class="block text-[10px] font-bold text-slate-400 mb-1">親預け・銀行枠</label>
-                  <select id="parentAccountTypeSelect" class="w-full px-3 py-2 text-xs font-extrabold bg-[#F5F6F8] dark:bg-[#0D0E11] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
-                    <option value="親預け">親預け</option>
-                    <option value="銀行口座">銀行口座</option>
-                    <option value="ゆうちょ銀行">ゆうちょ銀行</option>
-                    <option value="貯金箱">貯金箱</option>
-                  </select>
-                </div>
-              </div>
+            <div>
+              <label for="parentAccountTypeSelect" class="block text-[10px] font-bold text-slate-400 mb-1">親預け・銀行枠</label>
+              <select id="parentAccountTypeSelect" class="w-full px-3 py-2 text-xs font-extrabold bg-[#F5F6F8] dark:bg-[#0D0E11] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
+                <option value="親預け">親預け</option>
+                <option value="銀行口座">銀行口座</option>
+                <option value="ゆうちょ銀行">ゆうちょ銀行</option>
+                <option value="貯金箱">貯金箱</option>
+              </select>
             </div>
           </div>
         </section>
 
-        <!-- 3. アコーディオン: 定期お小遣い・サブスク自動計上（初期閉） -->
-        <section class="rev-card rounded-[1.5rem] p-4">
-          <button type="button" data-acc-target="accRecurringBody" aria-expanded="false" class="settings-acc-toggle w-full flex items-center justify-between text-left select-none">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-              </span>
-              <div class="min-w-0">
-                <h2 class="text-xs font-black text-[#191C1F] dark:text-white truncate">定期お小遣い・サブスク自動計上</h2>
-                <p id="recurringSummaryText" class="text-[10px] font-bold text-slate-400 truncate">毎月・毎週の自動登録ルール</p>
-              </div>
-            </div>
-            <span class="settings-acc-chevron w-7 h-7 rounded-full bg-[#F0F2F5] dark:bg-[#1E2025] flex items-center justify-center text-slate-500 shrink-0">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </span>
-          </button>
-
-          <div id="accRecurringBody" class="accordion-content">
-            <div class="accordion-inner space-y-3 pt-3 border-t border-[#E6E8EC] dark:border-[#24262B]">
-              <form id="recurringRuleForm" class="space-y-2.5 bg-[#F5F6F8] dark:bg-[#0D0E11] p-3 rounded-2xl border border-[#E6E8EC] dark:border-[#24262B]">
-                <div class="grid grid-cols-3 gap-1.5">
-                  <select id="recFrequencySelect" class="px-2 py-2 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
-                    <option value="monthly">毎月(日付)</option>
-                    <option value="monthlyNth">毎月(第○曜日)</option>
-                    <option value="weekly">毎週(曜日)</option>
-                  </select>
-                  <select id="recTypeSelect" class="px-2 py-2 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
-                    <option value="income">収入(+)</option>
-                    <option value="expense">支出(-)</option>
-                  </select>
-                  <select id="recAccountSelect" class="px-2 py-2 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
-                    <option value="parent" data-opt-parent>親預け</option>
-                    <option value="cash">手元現金</option>
-                    <option value="suica" data-opt-suica>Suica</option>
-                  </select>
-                </div>
-
-                <div id="recMonthlyDayWrap" class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-slate-500">毎月</span>
-                  <input id="recDayInput" type="number" min="1" max="31" value="1" class="w-16 px-2.5 py-1.5 text-xs font-black text-center bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white" />
-                  <span class="text-xs font-bold text-slate-500">日に自動計上</span>
-                </div>
-
-                <div id="recMonthlyNthWrap" class="hidden flex items-center gap-2">
-                  <span class="text-xs font-bold text-slate-500">毎月</span>
-                  <select id="recNthSelect" class="px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
-                    <option value="1">第1</option>
-                    <option value="2">第2</option>
-                    <option value="3">第3</option>
-                    <option value="4">第4</option>
-                  </select>
-                  <select id="recNthWeekdaySelect" class="px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
-                    <option value="0">日曜</option>
-                    <option value="1">月曜</option>
-                    <option value="2">火曜</option>
-                    <option value="3">水曜</option>
-                    <option value="4">木曜</option>
-                    <option value="5" selected>金曜</option>
-                    <option value="6">土曜</option>
-                  </select>
-                </div>
-
-                <div id="recWeeklyDayWrap" class="hidden flex items-center gap-2">
-                  <span class="text-xs font-bold text-slate-500">毎週</span>
-                  <select id="recWeekdaySelect" class="px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
-                    <option value="0">日曜</option>
-                    <option value="1" selected>月曜</option>
-                    <option value="2">火曜</option>
-                    <option value="3">水曜</option>
-                    <option value="4">木曜</option>
-                    <option value="5">金曜</option>
-                    <option value="6">土曜</option>
-                  </select>
-                  <span class="text-xs font-bold text-slate-500">に自動計上</span>
-                </div>
-
-                <div class="grid grid-cols-5 gap-2">
-                  <input id="recNameInput" type="text" maxlength="20" placeholder="項目名 (例: お小遣い)" class="col-span-3 px-3 py-2 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white" />
-                  <input id="recAmountInput" type="number" inputmode="numeric" min="1" placeholder="金額" class="col-span-2 px-3 py-2 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl tabular-nums dark:text-white" />
-                </div>
-
-                <button type="submit" class="tap-scale w-full py-2.5 rounded-full bg-[#0075EB] text-white font-extrabold text-xs shadow-sm">
-                  定期ルールを追加する
-                </button>
-              </form>
-
-              <div id="recurringRulesList" class="space-y-1.5"></div>
-            </div>
+        <!-- 3. 定期お小遣い・サブスク自動計上（通常表示） -->
+        <section class="rev-card rounded-[1.5rem] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-black text-[#191C1F] dark:text-white">定期お小遣い・サブスク自動計上</h2>
+            <span id="recurringSummaryText" class="text-[10px] font-bold text-slate-400">毎月・毎週の自動登録ルール</span>
           </div>
+          <form id="recurringRuleForm" class="space-y-2.5 bg-[#F5F6F8] dark:bg-[#0D0E11] p-3 rounded-2xl border border-[#E6E8EC] dark:border-[#24262B]">
+            <div class="grid grid-cols-3 gap-1.5">
+              <select id="recFrequencySelect" class="px-2 py-2 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
+                <option value="monthly">毎月(日付)</option>
+                <option value="monthlyNth">毎月(第○曜日)</option>
+                <option value="weekly">毎週(曜日)</option>
+              </select>
+              <select id="recTypeSelect" class="px-2 py-2 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
+                <option value="income">収入(+)</option>
+                <option value="expense">支出(-)</option>
+              </select>
+              <select id="recAccountSelect" class="px-2 py-2 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
+                <option value="parent" data-opt-parent>親預け</option>
+                <option value="cash">手元現金</option>
+                <option value="suica" data-opt-suica>Suica</option>
+              </select>
+            </div>
+
+            <div id="recMonthlyDayWrap" class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">毎月</span>
+              <input id="recDayInput" type="number" min="1" max="31" value="1" class="w-16 px-2.5 py-1.5 text-xs font-black text-center bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white" />
+              <span class="text-xs font-bold text-slate-500">日に自動計上</span>
+            </div>
+
+            <div id="recMonthlyNthWrap" class="hidden flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">毎月</span>
+              <select id="recNthSelect" class="px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
+                <option value="1">第1</option>
+                <option value="2">第2</option>
+                <option value="3">第3</option>
+                <option value="4">第4</option>
+              </select>
+              <select id="recNthWeekdaySelect" class="px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
+                <option value="0">日曜</option>
+                <option value="1">月曜</option>
+                <option value="2">火曜</option>
+                <option value="3">水曜</option>
+                <option value="4">木曜</option>
+                <option value="5" selected>金曜</option>
+                <option value="6">土曜</option>
+              </select>
+            </div>
+
+            <div id="recWeeklyDayWrap" class="hidden flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">毎週</span>
+              <select id="recWeekdaySelect" class="px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white">
+                <option value="0">日曜</option>
+                <option value="1" selected>月曜</option>
+                <option value="2">火曜</option>
+                <option value="3">水曜</option>
+                <option value="4">木曜</option>
+                <option value="5">金曜</option>
+                <option value="6">土曜</option>
+              </select>
+              <span class="text-xs font-bold text-slate-500">に自動計上</span>
+            </div>
+
+            <div class="grid grid-cols-5 gap-2">
+              <input id="recNameInput" type="text" maxlength="20" placeholder="項目名 (例: お小遣い)" class="col-span-3 px-3 py-2 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl dark:text-white" />
+              <input id="recAmountInput" type="number" inputmode="numeric" min="1" placeholder="金額" class="col-span-2 px-3 py-2 text-xs font-bold bg-white dark:bg-[#141518] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl tabular-nums dark:text-white" />
+            </div>
+
+            <button type="submit" class="tap-scale w-full py-2.5 rounded-full bg-[#0075EB] text-white font-extrabold text-xs shadow-sm">
+              定期ルールを追加する
+            </button>
+          </form>
+
+          <div id="recurringRulesList" class="space-y-1.5"></div>
         </section>
 
-        <!-- 4. アコーディオン: 予算と残高の調整（初期閉） -->
-        <section class="rev-card rounded-[1.5rem] p-4">
-          <button type="button" data-acc-target="accBudgetBalanceBody" aria-expanded="false" class="settings-acc-toggle w-full flex items-center justify-between text-left select-none">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/></svg>
-              </span>
-              <div class="min-w-0">
-                <h2 class="text-xs font-black text-[#191C1F] dark:text-white truncate">予算と残高の調整</h2>
-                <p id="budgetSummaryText" class="text-[10px] font-bold text-slate-400 truncate">今月予算上限や各口座残高の直接修正</p>
-              </div>
+        <!-- 4. 予算と残高の調整（通常表示） -->
+        <section class="rev-card rounded-[1.5rem] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xs font-black text-[#191C1F] dark:text-white">予算と残高の調整</h2>
+              <p id="budgetSummaryText" class="text-[10px] font-bold text-slate-400">今月予算上限や各口座残高の直接修正</p>
             </div>
-            <span class="settings-acc-chevron w-7 h-7 rounded-full bg-[#F0F2F5] dark:bg-[#1E2025] flex items-center justify-center text-slate-500 shrink-0">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </span>
-          </button>
-
-          <div id="accBudgetBalanceBody" class="accordion-content">
-            <div class="accordion-inner space-y-3 pt-3 border-t border-[#E6E8EC] dark:border-[#24262B]">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-slate-400">実際の残高とズレた時はこちら</span>
-                <button id="openReconcileFromSettingsBtn" type="button" class="tap-scale text-[11px] font-extrabold text-[#0075EB] dark:text-blue-400 bg-[#0075EB]/10 px-3 py-1 rounded-full">
-                  棚卸しモーダル
-                </button>
-              </div>
-              <form id="settingsBalanceForm" class="space-y-2.5">
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="block text-[10px] font-bold text-slate-400 mb-1">今月の予算上限</label>
-                    <input id="editBudgetInput" type="number" inputmode="numeric" min="100" class="w-full px-3 py-2 text-xs font-black bg-[#F5F6F8] dark:bg-[#0D0E11] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl tabular-nums dark:text-white" />
-                  </div>
-                  <div>
-                    <label id="editParentLabel" class="block text-[10px] font-bold text-slate-400 mb-1">親預け残高</label>
-                    <input id="editParentInput" type="number" inputmode="numeric" min="0" class="w-full px-3 py-2 text-xs font-black bg-[#F5F6F8] dark:bg-[#0D0E11] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl tabular-nums dark:text-white" />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold text-slate-400 mb-1">手元現金残高</label>
-                    <input id="editCashInput" type="number" inputmode="numeric" min="0" class="w-full px-3 py-2 text-xs font-black bg-[#F5F6F8] dark:bg-[#0D0E11] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl tabular-nums dark:text-white" />
-                  </div>
-                  <div>
-                    <label id="editSuicaLabel" class="block text-[10px] font-bold text-slate-400 mb-1">Suica残高</label>
-                    <input id="editSuicaInput" type="number" inputmode="numeric" min="0" class="w-full px-3 py-2 text-xs font-black bg-[#F5F6F8] dark:bg-[#0D0E11] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl tabular-nums dark:text-white" />
-                  </div>
-                </div>
-                <button type="submit" class="tap-scale w-full py-2.5 rounded-full bg-[#191C1F] dark:bg-white text-white dark:text-[#191C1F] font-extrabold text-xs">
-                  設定と残高を反映する
-                </button>
-              </form>
-            </div>
+            <button id="openReconcileFromSettingsBtn" type="button" class="tap-scale text-[11px] font-extrabold text-[#0075EB] dark:text-blue-400 bg-[#0075EB]/10 px-3 py-1 rounded-full">
+              棚卸しモーダル
+            </button>
           </div>
+          <form id="settingsBalanceForm" class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">今月の予算上限</label>
+                <input id="editBudgetInput" type="number" inputmode="numeric" min="100" class="w-full px-3 py-2 text-xs font-black bg-[#F5F6F8] dark:bg-[#0D0E11] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl tabular-nums dark:text-white" />
+              </div>
+              <div>
+                <label id="editParentLabel" class="block text-[10px] font-bold text-slate-400 mb-1">親預け残高</label>
+                <input id="editParentInput" type="number" inputmode="numeric" min="0" class="w-full px-3 py-2 text-xs font-black bg-[#F5F6F8] dark:bg-[#0D0E11] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl tabular-nums dark:text-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">手元現金残高</label>
+                <input id="editCashInput" type="number" inputmode="numeric" min="0" class="w-full px-3 py-2 text-xs font-black bg-[#F5F6F8] dark:bg-[#0D0E11] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl tabular-nums dark:text-white" />
+              </div>
+              <div>
+                <label id="editSuicaLabel" class="block text-[10px] font-bold text-slate-400 mb-1">Suica残高</label>
+                <input id="editSuicaInput" type="number" inputmode="numeric" min="0" class="w-full px-3 py-2 text-xs font-black bg-[#F5F6F8] dark:bg-[#0D0E11] border border-[#E6E8EC] dark:border-[#24262B] rounded-xl tabular-nums dark:text-white" />
+              </div>
+            </div>
+            <button type="submit" class="tap-scale w-full py-2.5 rounded-full bg-[#191C1F] dark:bg-white text-white dark:text-[#191C1F] font-extrabold text-xs">
+              設定と残高を反映する
+            </button>
+          </form>
         </section>
 
-        <!-- 5. アコーディオン: バックアップ・復元（初期閉） -->
-        <section id="backupSection" class="rev-card rounded-[1.5rem] p-4 transition-all">
-          <button type="button" data-acc-target="accBackupBody" aria-expanded="false" class="settings-acc-toggle w-full flex items-center justify-between text-left select-none">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              </span>
-              <div class="min-w-0">
-                <h2 class="text-xs font-black text-[#191C1F] dark:text-white truncate">バックアップ・復元・リセット</h2>
-                <p id="backupStatusBadge" class="text-[10px] font-bold text-slate-400 truncate">記録: 0/4回</p>
-              </div>
-            </div>
-            <span class="settings-acc-chevron w-7 h-7 rounded-full bg-[#F0F2F5] dark:bg-[#1E2025] flex items-center justify-center text-slate-500 shrink-0">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </span>
-          </button>
+        <!-- 5. バックアップ・復元・リセット（通常表示） -->
+        <section id="backupSection" class="rev-card rounded-[1.5rem] p-4 space-y-3 transition-all">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-black text-[#191C1F] dark:text-white">バックアップ・復元・リセット</h2>
+            <span id="backupStatusBadge" class="text-[10px] font-bold text-slate-400">記録: 0/4回</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="exportCsvBtn" type="button" class="tap-scale py-2.5 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm">
+              CSV書き出し
+            </button>
+            <button id="exportJsonBtn" type="button" class="tap-scale py-2.5 px-3 rounded-full bg-[#0075EB] hover:bg-blue-600 text-white font-extrabold text-xs shadow-sm">
+              JSON完全保存
+            </button>
+          </div>
 
-          <div id="accBackupBody" class="accordion-content">
-            <div class="accordion-inner space-y-3 pt-3 border-t border-[#E6E8EC] dark:border-[#24262B]">
-              <div class="grid grid-cols-2 gap-2">
-                <button id="exportCsvBtn" type="button" class="tap-scale py-2.5 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm">
-                  CSV書き出し
-                </button>
-                <button id="exportJsonBtn" type="button" class="tap-scale py-2.5 px-3 rounded-full bg-[#0075EB] hover:bg-blue-600 text-white font-extrabold text-xs shadow-sm">
-                  JSON完全保存
-                </button>
-              </div>
-
-              <div class="flex items-center justify-between pt-2 border-t border-[#E6E8EC] dark:border-[#24262B]">
-                <label class="tap-scale cursor-pointer py-2 px-3.5 rounded-full bg-[#F0F2F5] dark:bg-[#1E2025] text-[#191C1F] dark:text-slate-200 font-extrabold text-xs">
-                  JSONから復元
-                  <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
-                </label>
-                <button id="resetAllBtn" type="button" class="tap-scale py-2 px-3.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 font-extrabold text-xs">
-                  リセット
-                </button>
-              </div>
-            </div>
+          <div class="flex items-center justify-between pt-2 border-t border-[#E6E8EC] dark:border-[#24262B]">
+            <label class="tap-scale cursor-pointer py-2 px-3.5 rounded-full bg-[#F0F2F5] dark:bg-[#1E2025] text-[#191C1F] dark:text-slate-200 font-extrabold text-xs">
+              JSONから復元
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="resetAllBtn" type="button" class="tap-scale py-2 px-3.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 font-extrabold text-xs">
+              リセット
+            </button>
           </div>
         </section>
       </div>
@@ -1431,7 +1452,11 @@
       cardStyle: {
         material: 'brushed',
         chip: 'silver',
-        showContactless: true
+        showContactless: true,
+        customImage: '',
+        dimmer: 45,
+        holderName: 'ETUDE',
+        emblem: 'circles'
       },
       navLayout: {
         bottomOffset: 0,
@@ -1650,8 +1675,12 @@
             state.accountLabels = { parent: '親預け', suica: 'Suica' };
           }
           if (!state.cardStyle || typeof state.cardStyle !== 'object') {
-            state.cardStyle = { material: 'brushed', chip: 'silver', showContactless: true };
+            state.cardStyle = { material: 'brushed', chip: 'silver', showContactless: true, customImage: '', dimmer: 45, holderName: 'ETUDE', emblem: 'circles' };
           }
+          if (state.cardStyle.customImage === undefined) state.cardStyle.customImage = '';
+          if (state.cardStyle.dimmer === undefined) state.cardStyle.dimmer = 45;
+          if (!state.cardStyle.holderName || state.cardStyle.holderName === 'MY WALLET') state.cardStyle.holderName = 'ETUDE';
+          if (!state.cardStyle.emblem) state.cardStyle.emblem = 'circles';
           if (!state.navLayout || typeof state.navLayout !== 'object') {
             state.navLayout = { bottomOffset: 0, heightSize: 'normal' };
           }
@@ -1703,32 +1732,64 @@
     }
 
     function applyCardAppearance() {
-      const style = state.cardStyle || { material: 'brushed', chip: 'silver', showContactless: true };
+      const style = state.cardStyle || { material: 'brushed', chip: 'silver', showContactless: true, customImage: '', dimmer: 45 };
       const cardEl = document.getElementById('dashboardCard');
       const chipEl = document.getElementById('walletCardChip');
       const badgeEl = document.getElementById('walletEditionBadge');
       const contactlessEl = document.getElementById('walletContactlessIcon');
+      const customBgLayer = document.getElementById('walletCustomBgLayer');
+      const customBgOverlay = document.getElementById('walletCustomBgOverlay');
 
       const matLabels = {
         brushed: 'Brushed',
         titanium: 'Titanium',
         carbon: 'Carbon',
         aurora: 'Aurora',
-        rosegold: 'Rose Gold',
+        rosegold: 'Rose',
         emerald: 'Emerald',
         sunset: 'Sunset',
-        navy: 'Royal Navy'
+        navy: 'Royal Navy',
+        hologram: 'Prism Holo',
+        goldbullion: 'Gold',
+        ceramic: 'Ceramic',
+        mirror: 'Black Mirror'
       };
+
+      const hasCustomImg = Boolean(style.customImage);
 
       if (cardEl) {
         cardEl.classList.remove(
           'card-mat-brushed', 'card-mat-titanium', 'card-mat-carbon', 'card-mat-aurora',
-          'card-mat-rosegold', 'card-mat-emerald', 'card-mat-sunset', 'card-mat-navy'
+          'card-mat-rosegold', 'card-mat-emerald', 'card-mat-sunset', 'card-mat-navy',
+          'card-mat-hologram', 'card-mat-goldbullion', 'card-mat-ceramic', 'card-mat-mirror'
         );
         const matKey = matLabels[style.material] ? style.material : 'brushed';
         cardEl.classList.add(`card-mat-${matKey}`);
-        if (badgeEl) badgeEl.textContent = matLabels[matKey];
+        if (badgeEl) badgeEl.textContent = hasCustomImg ? 'Custom Photo' : matLabels[matKey];
       }
+
+      if (customBgLayer && customBgOverlay) {
+        if (hasCustomImg) {
+          customBgLayer.style.backgroundImage = `url("${style.customImage}")`;
+          customBgLayer.classList.remove('hidden');
+          const dimOpacity = Math.min(0.85, Math.max(0.1, (Number(style.dimmer) || 45) / 100));
+          customBgOverlay.style.opacity = String(dimOpacity);
+          customBgOverlay.classList.remove('hidden');
+        } else {
+          customBgLayer.style.backgroundImage = '';
+          customBgLayer.classList.add('hidden');
+          customBgOverlay.classList.add('hidden');
+        }
+      }
+
+      const clearImgBtn = document.getElementById('clearCustomCardImageBtn');
+      const dimmerWrap = document.getElementById('customImageDimmerWrap');
+      const dimmerSlider = document.getElementById('customImageDimmerSlider');
+      const dimmerVal = document.getElementById('customImageDimmerValue');
+      if (clearImgBtn) clearImgBtn.classList.toggle('hidden', !hasCustomImg);
+      if (dimmerWrap) dimmerWrap.classList.toggle('hidden', !hasCustomImg);
+      if (dimmerSlider) dimmerSlider.value = Number(style.dimmer) || 45;
+      if (dimmerVal) dimmerVal.textContent = `${Number(style.dimmer) || 45}%`;
 
       if (chipEl) {
         chipEl.classList.remove('hidden', 'wallet-chip-silver', 'wallet-chip-gold', 'wallet-chip-obsidian');
@@ -1745,7 +1806,7 @@
       }
 
       document.querySelectorAll('.card-mat-btn').forEach(btn => {
-        const active = btn.dataset.cardMat === style.material;
+        const active = !hasCustomImg && btn.dataset.cardMat === style.material;
         btn.className = active
           ? 'card-mat-btn tap-scale p-2.5 rounded-2xl border-2 border-[#0075EB] bg-[#0075EB]/10 flex items-center gap-2.5 text-left'
           : 'card-mat-btn tap-scale p-2.5 rounded-2xl border-2 border-[#E6E8EC] dark:border-[#24262B] flex items-center gap-2.5 text-left';
@@ -1769,12 +1830,14 @@
 
       const matJpNames = {
         brushed: 'ブラッシュド黒', titanium: 'チタンシルバー', carbon: 'カーボン綾織', aurora: 'オーロラブルー',
-        rosegold: 'ローズゴールド', emerald: 'エメラルド', sunset: 'サンセット', navy: 'ロイヤルネイビー'
+        rosegold: 'ローズゴールド', emerald: 'エメラルド', sunset: 'サンセット', navy: 'ロイヤルネイビー',
+        hologram: 'プリズムホロ', goldbullion: '24Kゴールド', ceramic: 'セラミック', mirror: 'ブラックミラー'
       };
       const chipJpNames = { silver: 'シルバー', gold: 'ゴールド', obsidian: 'ブラック', none: 'チップ無' };
       const cardSumEl = document.getElementById('cardDesignSummaryText');
       if (cardSumEl) {
-        cardSumEl.textContent = `${matJpNames[style.material] || 'ブラッシュド黒'}・${chipJpNames[style.chip] || 'シルバー'}（全8種）`;
+        const prefix = hasCustomImg ? 'オリジナル写真背景' : (matJpNames[style.material] || 'ブラッシュド黒');
+        cardSumEl.textContent = `${prefix}・${chipJpNames[style.chip] || 'シルバー'}（全12種＋写真）`;
       }
     }
 
@@ -1806,14 +1869,32 @@
 
       const navEl = document.getElementById('bottomFloatingNav');
       if (navEl) {
-        navEl.classList.remove('p-1', 'p-1.5', 'p-2.5');
-        navEl.classList.add(heightSize === 'compact' ? 'p-1' : heightSize === 'tall' ? 'p-2.5' : 'p-1.5');
+        navEl.style.bottom = `calc(0.75rem + env(safe-area-inset-bottom, 0px) + ${offset}px)`;
+        navEl.style.padding = heightSize === 'compact' ? '3px' : heightSize === 'tall' ? '10px' : '6px';
       }
-      const pyClass = heightSize === 'compact' ? 'py-1' : heightSize === 'tall' ? 'py-2.5' : 'py-1.5';
+      const btnMinH = heightSize === 'compact' ? '38px' : heightSize === 'tall' ? '58px' : '46px';
       document.querySelectorAll('.nav-tab').forEach(tabBtn => {
-        tabBtn.classList.remove('py-1', 'py-1.5', 'py-2.5');
-        tabBtn.classList.add(pyClass);
+        tabBtn.style.minHeight = btnMinH;
       });
+    }
+
+    function compressCardImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function openSettingsAccordion(bodyId) {
@@ -2024,24 +2105,25 @@
       if (elCash) elCash.textContent = formatYen(state.cash);
       if (elSuica) elSuica.textContent = formatYen(state.suica);
 
-      const now = new Date();
-      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-      const monthExpense = state.transactions
-        .filter(tx => tx.type === 'expense' && tx.timestamp >= monthStart)
-        .reduce((sum, tx) => sum + tx.amount, 0);
+      const { start, end } = getViewedMonthRange();
+      let monthExpense = 0;
+      state.transactions.forEach(tx => {
+        if (tx.timestamp >= start && tx.timestamp < end && tx.type === 'expense') {
+          monthExpense += tx.amount;
+        }
+      });
+
+      const budget = Math.max(100, Number(state.budget) || 30000);
+      const remaining = budget - monthExpense;
+      const ratio = Math.min(100, Math.max(0, Math.round((monthExpense / budget) * 100)));
 
       const elMonthExp = document.getElementById('monthExpenseBadge');
-      if (elMonthExp) elMonthExp.textContent = `¥${formatYen(monthExpense)}`;
-
-      const budget = Math.max(100, state.budget || 30000);
-      const ratio = Math.min(100, Math.round((monthExpense / budget) * 100));
-      const remaining = budget - monthExpense;
-
       const elRatioText = document.getElementById('budgetRatioText');
       const elBar = document.getElementById('budgetProgressBar');
       const elRemText = document.getElementById('budgetRemainingText');
       const elRemCompact = document.getElementById('budgetRemainingCompact');
 
+      if (elMonthExp) elMonthExp.textContent = `¥${formatYen(monthExpense)}`;
       if (elRatioText) elRatioText.textContent = ratio;
       if (elBar) elBar.style.width = `${ratio}%`;
 
@@ -2740,20 +2822,16 @@
 
     function switchTab(tabName) {
       activeTab = tabName;
-      const pyClass = (state.navLayout && state.navLayout.heightSize === 'compact')
-        ? 'py-1'
-        : (state.navLayout && state.navLayout.heightSize === 'tall')
-          ? 'py-2.5'
-          : 'py-1.5';
       document.querySelectorAll('.tab-view').forEach(el => {
         el.classList.toggle('hidden', el.id !== `view-${tabName}`);
       });
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const isCurrent = btn.dataset.tab === tabName;
         btn.className = isCurrent
-          ? `nav-tab tap-scale flex flex-col items-center justify-center gap-0.5 ${pyClass} rounded-full bg-[#191C1F] dark:bg-white text-white dark:text-[#191C1F] font-extrabold`
-          : `nav-tab tap-scale flex flex-col items-center justify-center gap-0.5 ${pyClass} rounded-full text-slate-500 dark:text-slate-400 font-bold`;
+          ? 'nav-tab tap-scale flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full bg-[#191C1F] dark:bg-white text-white dark:text-[#191C1F] font-extrabold'
+          : 'nav-tab tap-scale flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-slate-500 dark:text-slate-400 font-bold';
       });
+      applyNavLayout();
 
       if (tabName === 'analytics') {
         renderUsedCalendar();
@@ -2973,7 +3051,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `okozukaicho_${getTodayString()}.csv`;
+      a.download = `etude_${getTodayString()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
 
@@ -2990,7 +3068,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `okozukaicho_backup_${getTodayString()}.json`;
+      a.download = `etude_backup_${getTodayString()}.json`;
       a.click();
       URL.revokeObjectURL(url);
 
@@ -3184,11 +3262,49 @@
 
       document.querySelectorAll('.card-mat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          state.cardStyle.customImage = '';
           state.cardStyle.material = btn.dataset.cardMat;
           saveState();
           applyCardAppearance();
         });
       });
+
+      const cardCustomImageInput = document.getElementById('cardCustomImageInput');
+      if (cardCustomImageInput) {
+        cardCustomImageInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          compressCardImageFile(file, (compressedUrl) => {
+            state.cardStyle.customImage = compressedUrl;
+            if (saveState()) {
+              applyCardAppearance();
+              showToast('オリジナル画像をカードに設定しました！');
+            } else {
+              showToast('画像サイズが大きすぎるため保存できませんでした', 'error');
+            }
+          });
+          e.target.value = '';
+        });
+      }
+
+      const clearCustomCardImageBtn = document.getElementById('clearCustomCardImageBtn');
+      if (clearCustomCardImageBtn) {
+        clearCustomCardImageBtn.addEventListener('click', () => {
+          state.cardStyle.customImage = '';
+          saveState();
+          applyCardAppearance();
+          showToast('オリジナル画像を解除しました');
+        });
+      }
+
+      const customImageDimmerSlider = document.getElementById('customImageDimmerSlider');
+      if (customImageDimmerSlider) {
+        customImageDimmerSlider.addEventListener('input', (e) => {
+          state.cardStyle.dimmer = Number(e.target.value) || 45;
+          saveState();
+          applyCardAppearance();
+        });
+      }
 
       document.querySelectorAll('.chip-style-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3894,7 +4010,6 @@
           const m = document.getElementById('backupReminderModal');
           if (m) m.classList.add('hidden');
           switchTab('settings');
-          openSettingsAccordion('accBackupBody');
           setTimeout(() => {
             const sec = document.getElementById('backupSection');
             if (sec) {
